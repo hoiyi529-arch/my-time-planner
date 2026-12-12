@@ -40,6 +40,9 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#30382f;color:white;padding:10px 16px;border-radius:20px;font-size:13px;z-index:20;display:none}
 @media(min-width:600px){main{padding-left:20px;padding-right:20px}.card{padding:19px}.stats{gap:12px}}
+
+.roster-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.roster-day{min-height:62px;border:1px solid var(--line);border-radius:10px;background:#fffefa;padding:5px 2px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.roster-day .daynum{font-size:11px;color:var(--muted)}.roster-day .shiftcode{font-size:12px;font-weight:700}.roster-day.emptyday{background:transparent;border-color:transparent}.roster-day.today{outline:2px solid var(--green)}.roster-legend{line-height:1.8;margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -48,7 +51,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <section id="home" class="page active">
  <div class="card">
   <div class="row between"><div><div class="muted small">今日規劃</div><h2 id="todayTitle">—</h2></div><button class="secondary" onclick="go('schedule')">安排時間</button></div>
-  <div class="row between"><span class="muted small">今日班次</span><select id="todayShift" style="width:125px" onchange="saveDayShift('home')"><option value="F">F 休息／待命</option><option value="M">M 更</option><option value="T">T 更</option><option value="N">N 更</option></select></div>
+  <div class="row between"><span class="muted small">今日班次</span><select id="todayShift" style="width:125px" onchange="saveDayShift('home')"><option value="F">F 休息</option><option value="(F)">(F) 待命</option><option value="C">C 休息</option><option value="M">M 更</option><option value="FM">FM 更</option><option value="T">T 更</option><option value="N">N 更</option><option value="M-t4">M-t4</option><option value="MC">MC</option></select></div>
   <div class="stats"><div class="stat"><b id="available">—</b><span>可安排時間</span></div><div class="stat"><b id="planned">—</b><span>已安排任務</span></div><div class="stat"><b id="remaining">—</b><span>尚餘時間</span></div></div>
   <div class="progress"><div id="progressBar"></div></div><div class="muted small" id="progressText" style="margin-top:7px">完成 0 / 0 項任務</div>
  </div>
@@ -60,7 +63,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <form id="taskForm">
    <label>任務名稱</label><input id="taskName" required maxlength="80" placeholder="例如：日文 N2 文法溫習">
    <div class="formgrid"><div><label>分類</label><select id="taskCategory"></select></div><div><label>優先次序</label><select id="taskPriority"><option value="高">高</option><option value="中" selected>中</option><option value="低">低</option></select></div>
-   <div><label>預計時間（分鐘）</label><input id="taskDuration" type="number" min="5" max="720" step="5" value="30" required></div><div><label>截止日期（選填）</label><input id="taskDue" type="date"></div>
+   <div><label>預計時間（分鐘）</label><input id="taskDuration" type="number" min="5" max="720" step="5" value="30" required></div><div><label>安排日期（選填）</label><input id="taskPlanDate" type="date"></div>
    <div class="wide"><label>備註（選填）</label><input id="taskNote" maxlength="160" placeholder="補充說明"></div></div>
    <button style="width:100%;margin-top:14px">加入任務池</button>
   </form>
@@ -70,13 +73,23 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <section id="schedule" class="page">
  <div class="card">
   <div class="row between"><h2>每日時間規劃</h2><input id="scheduleDate" type="date" style="width:150px" onchange="changeDate()"></div>
-  <div class="inline"><div><label>當日班次</label><select id="scheduleShift" onchange="saveDayShift('schedule')"><option value="F">F 休息／待命</option><option value="M">M 更</option><option value="T">T 更</option><option value="N">N 更</option></select></div><div><label>時間線視圖</label><select id="viewMode" onchange="renderSchedule()"><option value="timeline">垂直時間線</option><option value="blocks">時間區塊</option></select></div></div>
+  <div class="inline"><div><label>當日班次</label><select id="scheduleShift" onchange="saveDayShift('schedule')"><option value="F">F 休息</option><option value="(F)">(F) 待命</option><option value="C">C 休息</option><option value="M">M 更</option><option value="FM">FM 更</option><option value="T">T 更</option><option value="N">N 更</option><option value="M-t4">M-t4</option><option value="MC">MC</option></select></div><div><label>時間線視圖</label><select id="viewMode" onchange="renderSchedule()"><option value="timeline">垂直時間線</option><option value="blocks">時間區塊</option></select></div></div>
   <div class="row" style="margin-top:12px"><button onclick="autoSchedule()" style="flex:1">✦ 自動安排未排任務</button><button class="secondary" onclick="addBlock()">＋ 手動加入時段</button></div>
   <p class="muted small">自動安排會避開工作、交通、睡眠及已安排時段；你仍可手動調整。</p>
  </div>
  <div class="card" id="pendingCard"><div class="row between"><div><h2 style="margin-bottom:3px">待安排 To-do</h2><span class="muted small" id="pendingCount">0 項未安排</span></div><button class="secondary" id="pendingToggle" onclick="togglePending()">收合</button></div><p class="drop-help">按住任務右側的「拖曳」把它放到下方時間線；拖到畫面底部可自動向下捲動。可安排後再調整。</p><div id="pendingContent"></div></div>
  <div class="card"><div class="row between"><h2>當日時間線</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
  <div class="card"><h2>固定時間設定</h2><p class="muted small">第一版先提供班次及交通的基本預設。可按當日實際情況修改。</p><div id="shiftInfo"></div></div>
+</section>
+<section id="roster" class="page">
+ <div class="card">
+  <div class="row between"><h2>每月更表</h2><span class="muted small">每月獨立輸入</span></div>
+  <div class="inline"><button class="secondary" onclick="moveRosterMonth(-1)">← 上月</button><input id="rosterMonth" type="month" onchange="renderRoster()"><button class="secondary" onclick="moveRosterMonth(1)">下月 →</button></div>
+  <p class="muted small">點選日期輸入班次。空白代表尚未輸入，不會自動當作休息日。每個月份獨立保存，不會複製上一個月。</p>
+  <div class="roster-grid" id="rosterCalendar"></div>
+  <div class="roster-legend small muted">M／FM：早更　T：中更　N：夜更　F：休息　(F)：待命　C：休息　M-t4／MC：特殊班</div>
+ </div>
+ <div class="card"><h3>班次時間設定</h3><div class="small muted">M、FM：08:00–16:20；T：16:00–00:20；N：00:00–08:20；M-t4：09:00–18:30；MC：08:30–16:30。交通時間按既定預設加入每日時間表。</div></div>
 </section>
 <section id="stats" class="page">
  <div class="card"><h2>每週概覽</h2><div class="row between"><button class="secondary" onclick="weekMove(-1)">← 上週</button><b id="weekLabel"></b><button class="secondary" onclick="weekMove(1)">下週 →</button></div><div class="stats"><div class="stat"><b id="weekDone">0</b><span>已完成任務</span></div><div class="stat"><b id="weekMinutes">0</b><span>已安排分鐘</span></div><div class="stat"><b id="weekRate">0%</b><span>任務完成率</span></div></div><hr><h3>分類用時</h3><div id="categoryStats"></div></div>
@@ -86,7 +99,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 </section>
 </main>
 <nav>
-<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="schedule" onclick="go('schedule')">◷<br>時間</button><button data-page="stats" onclick="go('stats')">▥<br>統計</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
+<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="roster" onclick="go('roster')">▦<br>更表</button><button data-page="schedule" onclick="go('schedule')">◷<br>時間</button><button data-page="stats" onclick="go('stats')">▥<br>統計</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
 </nav>
 <div id="toast" class="toast"></div>
 <script src="app.js"></script>
