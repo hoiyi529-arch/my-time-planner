@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ec">
+<meta name="description" content="個人每日時間規劃與任務管理">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My Time｜每日規劃</title>
+<style>
+:root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--green);color:white;font-weight:650}button.secondary{background:#edf0e9;color:var(--ink)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#f5e9e6;color:#9a5147}
+header{padding:22px 18px 12px;max-width:760px;margin:auto}header .eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700}h1{font-size:27px;margin:5px 0 2px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 100px}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}.stat{background:#f7f6f0;border-radius:13px;padding:11px}.stat b{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#ecebe3;border-radius:9px;overflow:hidden;margin-top:12px}.progress>div{height:100%;background:var(--green);width:0}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffefaee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:150px;background:transparent;color:var(--muted);font-size:12px;padding:8px 2px}nav button.active{color:var(--green);background:var(--green2)}
+.page{display:none}.page.active{display:block}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fffefa;color:var(--ink);outline-color:var(--green)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .wide{grid-column:1/-1}
+.task{border:1px solid var(--line);border-radius:13px;padding:12px;margin:8px 0;background:#fffefa}.task.done{opacity:.55}.task.done .taskname{text-decoration:line-through}
+.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:var(--green2);font-size:11px;color:#4f6b50;margin-right:4px}
+.task-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.task-actions button{font-size:12px;padding:7px 10px}
+.timeline{position:relative;margin:5px 0 0 12px;border-left:2px solid #dfe5da;padding-left:18px}
+.event{position:relative;margin:0 0 13px;padding:11px 12px;border-radius:12px;background:#f4f5ef;border-left:4px solid var(--green)}
+.event:before{content:"";position:absolute;left:-25px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.event.fixed{background:#f0eee7;border-color:#a9a18f}.event.taskevent{background:#edf3e9}
+.event .time{font-size:11px;color:var(--muted)}.event strong{display:block;margin:2px 0}
+.blockgrid{display:grid;grid-template-columns:58px 1fr;gap:7px}.hour{font-size:11px;color:var(--muted);padding-top:8px}.hourcontent{min-height:42px;border-bottom:1px dashed var(--line);position:relative}
+.block{display:inline-block;padding:5px 7px;border-radius:8px;background:#e4eddf;font-size:11px;margin:3px 3px 3px 0;max-width:100%}.block.fixed{background:#ece9df}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.inline{display:flex;gap:8px;align-items:center}.inline>*{flex:1}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#30382f;color:white;padding:10px 16px;border-radius:20px;font-size:13px;z-index:20;display:none}
+@media(min-width:600px){main{padding-left:20px;padding-right:20px}.card{padding:19px}.stats{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">PERSONAL DAILY PLANNER</div><h1>My Time</h1><p>先安排時間，再安排生活。</p></header>
+<main>
+<section id="home" class="page active">
+ <div class="card">
+  <div class="row between"><div><div class="muted small">今日規劃</div><h2 id="todayTitle">—</h2></div><button class="secondary" onclick="go('schedule')">安排時間</button></div>
+  <div class="row between"><span class="muted small">今日班次</span><select id="todayShift" style="width:125px" onchange="saveDayShift('home')"><option value="F">F 休息／待命</option><option value="M">M 更</option><option value="T">T 更</option><option value="N">N 更</option></select></div>
+  <div class="stats"><div class="stat"><b id="available">—</b><span>可安排時間</span></div><div class="stat"><b id="planned">—</b><span>已安排任務</span></div><div class="stat"><b id="remaining">—</b><span>尚餘時間</span></div></div>
+  <div class="progress"><div id="progressBar"></div></div><div class="muted small" id="progressText" style="margin-top:7px">完成 0 / 0 項任務</div>
+ </div>
+ <div class="card"><div class="row between"><h2>今日任務</h2><button onclick="go('tasks')">＋ 新增任務</button></div><div id="homeTasks"></div></div>
+ <div class="card"><div class="row between"><h2>今日時間線</h2><button class="secondary" onclick="go('schedule')">查看全部</button></div><div id="homeTimeline"></div></div>
+</section>
+<section id="tasks" class="page">
+ <div class="card"><h2>新增任務</h2>
+  <form id="taskForm">
+   <label>任務名稱</label><input id="taskName" required maxlength="80" placeholder="例如：日文 N2 文法溫習">
+   <div class="formgrid"><div><label>分類</label><select id="taskCategory"></select></div><div><label>優先次序</label><select id="taskPriority"><option value="高">高</option><option value="中" selected>中</option><option value="低">低</option></select></div>
+   <div><label>預計時間（分鐘）</label><input id="taskDuration" type="number" min="5" max="720" step="5" value="30" required></div><div><label>截止日期（選填）</label><input id="taskDue" type="date"></div>
+   <div class="wide"><label>備註（選填）</label><input id="taskNote" maxlength="160" placeholder="補充說明"></div></div>
+   <button style="width:100%;margin-top:14px">加入任務池</button>
+  </form>
+ </div>
+ <div class="card"><div class="row between"><h2>任務池</h2><span class="muted small" id="taskCount"></span></div><div class="inline"><select id="taskFilter" onchange="renderTasks()"><option value="全部">全部分類</option></select><select id="statusFilter" onchange="renderTasks()"><option value="未完成">未完成</option><option value="全部">全部狀態</option><option value="已完成">已完成</option></select></div><div id="taskList"></div></div>
+</section>
+<section id="schedule" class="page">
+ <div class="card">
+  <div class="row between"><h2>每日時間規劃</h2><input id="scheduleDate" type="date" style="width:150px" onchange="changeDate()"></div>
+  <div class="inline"><div><label>當日班次</label><select id="scheduleShift" onchange="saveDayShift('schedule')"><option value="F">F 休息／待命</option><option value="M">M 更</option><option value="T">T 更</option><option value="N">N 更</option></select></div><div><label>時間線視圖</label><select id="viewMode" onchange="renderSchedule()"><option value="timeline">垂直時間線</option><option value="blocks">時間區塊</option></select></div></div>
+  <div class="row" style="margin-top:12px"><button onclick="autoSchedule()" style="flex:1">✦ 自動安排未排任務</button><button class="secondary" onclick="addBlock()">＋ 手動加入時段</button></div>
+  <p class="muted small">自動安排會避開工作、交通、睡眠及已安排時段；你仍可手動調整。</p>
+ </div>
+ <div class="card"><div class="row between"><h2>當日時間線</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
+ <div class="card"><h2>固定時間設定</h2><p class="muted small">第一版先提供班次及交通的基本預設。可按當日實際情況修改。</p><div id="shiftInfo"></div></div>
+</section>
+<section id="stats" class="page">
+ <div class="card"><h2>每週概覽</h2><div class="row between"><button class="secondary" onclick="weekMove(-1)">← 上週</button><b id="weekLabel"></b><button class="secondary" onclick="weekMove(1)">下週 →</button></div><div class="stats"><div class="stat"><b id="weekDone">0</b><span>已完成任務</span></div><div class="stat"><b id="weekMinutes">0</b><span>已安排分鐘</span></div><div class="stat"><b id="weekRate">0%</b><span>任務完成率</span></div></div><hr><h3>分類用時</h3><div id="categoryStats"></div></div>
+</section>
+<section id="settings" class="page">
+ <div class="card"><h2>個人設定</h2><p class="muted small">資料只儲存在目前瀏覽器的本機空間。</p><h3>任務分類</h3><div id="categorySettings"></div><label>新增分類</label><div class="inline"><input id="newCategory" placeholder="分類名稱"><button onclick="addCategory()">新增</button></div><hr><h3>資料備份</h3><p class="muted small">定期匯出 JSON 備份；換手機或清除網站資料前，先匯出備份。</p><div class="inline"><button class="secondary" onclick="exportData()">匯出備份</button><button class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"><hr><button class="danger" onclick="resetData()">清除所有本機資料</button></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="schedule" onclick="go('schedule')">◷<br>時間</button><button data-page="stats" onclick="go('stats')">▥<br>統計</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
+</nav>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
