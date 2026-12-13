@@ -109,6 +109,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .continuous-event.fixed-event{background:#e9e8e1;border-style:dashed}
 .continuous-timeline .drop-slot.drop-hover .drop-target{outline:2px solid var(--green);outline-offset:-2px;background:#e6eee3}
 ;
+
+/* v1.8: compact elapsed history + current/future timeline only */
+.continuous-timeline{grid-template-rows:var(--first-height,82px) repeat(calc(var(--row-count,24) - 1),var(--hour-height,82px))}
+.continuous-timeline .drop-slot:first-of-type{height:var(--first-height,82px)}
+.continuous-timeline .drop-slot:first-of-type .drop-target{height:calc(var(--first-height,82px) - 5px)}
+.elapsed-summary{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 8px;padding:6px 7px;border-radius:9px;background:#f5f3ed;color:var(--muted);font-size:9px}
+.elapsed-summary>span:first-child{font-weight:700;color:var(--ink);margin-right:2px}
+.elapsed-summary>span:not(:first-child){padding:3px 5px;border-radius:6px;background:#ebe9e1}
 </style>
 </head>
 <body>
