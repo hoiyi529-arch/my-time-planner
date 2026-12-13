@@ -7,7 +7,7 @@
 <meta name="description" content="個人每日時間規劃與任務管理">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Time v1.4｜手寫左右並排版</title>
+<title>My Time v1.5｜可拖動時間軸</title>
 <style>
 :root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
@@ -90,6 +90,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .home-sleep-link{margin-top:10px;}
 @media(max-width:390px){.home-planning-board{grid-template-columns:minmax(0,0.78fr) minmax(0,1.22fr);gap:5px}.home-planning-board>.card{padding:7px 5px}.home-planning-board .drop-slot{grid-template-columns:30px minmax(0,1fr);gap:2px}.home-planning-board .pending-task{padding:6px 5px}}
 
+
+.move-handle{display:inline-block;margin-top:5px;padding:5px 7px;border-radius:8px;background:#e2ecdc;color:#405d43;font-size:10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.drop-event{padding:3px 0}.drop-event.is-dragging{opacity:.35}.drop-slot{touch-action:pan-y}.drop-slot.drop-hover .drop-target{outline:2px solid var(--green);outline-offset:-2px}
+.scheduled-label{color:#527451;font-weight:700}
+@media(max-width:390px){.move-handle{font-size:9px;padding:4px 5px}}
 </style>
 </head>
 <body>
