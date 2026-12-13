@@ -96,24 +96,23 @@ function pendingTasks(){return db.tasks.filter(t=>!t.done&&!t.date&&(!t.plannedD
 function renderPending(){let arr=pendingTasks();$('pendingCount').textContent=`${arr.length} 項未安排`;$('pendingToggle').textContent=pendingCollapsed?'展開':'收合';$('pendingContent').classList.toggle('pending-collapsed',pendingCollapsed);$('pendingContent').innerHTML=arr.length?`<div class="pending-list">${arr.map(t=>`<div class="pending-task" data-pending-id="${t.id}"><div class="pending-main"><strong>${esc(t.name)}</strong><div class="meta">${t.duration} 分鐘${t.plannedDate?' · 安排日期 '+esc(t.plannedDate):''}</div></div><button class="drag-handle" type="button" data-drag-task="${t.id}" aria-label="拖曳 ${esc(t.name)}">⠿ 拖曳</button></div>`).join('')}</div>`:'<div class="empty">目前沒有待安排任務。可到「任務」新增 To-do。</div>';bindDragHandles()}
 function togglePending(){pendingCollapsed=!pendingCollapsed;renderPending()}
 function dropTimelineHTML(date){
- let blocks=allBlocks(date),today=date===localDate(new Date()),now=new Date(),nowM=now.getHours()*60+now.getMinutes(),html='<div class="available-heading">每小時</div><p class="available-note">可按小時內任意位置放置（15 分鐘一格）；任務可互相順延，亦可拖回左邊取消安排。</p><div class="drop-timeline">',count=0;
- for(let m=0;m<1440;m+=60){
-  let startM=m;if(today&&m+60<=nowM)continue;if(today&&m<=nowM)startM=nowM;
-  let end=m+60;if(end<=startM)continue;
-  let hits=blocks.filter(b=>minutes(b.start)<end&&minutes(b.end)>startM);
-  let begins=hits.filter(b=>minutes(b.start)>=m&&minutes(b.start)<end);
-  let continues=hits.filter(b=>minutes(b.start)<m);
-  let label=hm(startM),content='';
-  if(hits.length){
-   content=begins.map(b=>`<div class="drop-event ${b.taskId?'movable-event':''}"><div class="drop-event-title">${esc(b.title||taskById(b.taskId)?.name||'任務')}</div><div class="drop-event-meta">${b.start}–${b.end}${b.fixed?' · 固定／睡眠':''}</div>${b.taskId?`<button type="button" class="move-handle" data-move-block="${b.id}" aria-label="拖動調整 ${esc(b.title||'任務')} 時間">⠿ 按住移動</button>`:(!b.fixed?`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">改</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除</button></div>`:'')}</div>`).join('');
-   if(continues.length)content+=continues.map(b=>`<div class="drop-event-title">↳ ${esc(b.title||taskById(b.taskId)?.name||'時段延續')}</div><div class="drop-event-meta">延續至 ${b.end}</div>`).join('');
-   html+=`<div class="drop-slot busy" data-hour="${Math.floor(m/60)}" data-time="${hm(m)}"><div class="drop-time">${label}</div><div class="drop-target">${content}</div></div>`;
-  }else{
-   let mins=end-startM;html+=`<div class="drop-slot" data-hour="${Math.floor(m/60)}" data-time="${hm(startM)}"><div class="drop-time">${label}</div><div class="drop-target">＋ 拖到這格</div></div>`;
-  }
-  count++;
+ const blocks=allBlocks(date),today=date===localDate(new Date()),now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+ const hourHeight=82;
+ let html='<div class="available-heading">每小時</div><p class="available-note">任務以完整區塊顯示，可在小時內按 15 分鐘移動；一般任務會自動順延。</p><div class="drop-timeline continuous-timeline" style="--hour-height:'+hourHeight+'px">';
+ // Keep all 24 hourly rows so a task spanning an hour boundary remains one continuous card.
+ for(let h=0;h<24;h++){
+  const m=h*60, isPast=today&&(m+60)<=nowM;
+  html+=`<div class="drop-slot ${isPast?'past-slot':''}" data-hour="${h}" data-time="${hm(m)}" style="grid-row:${h+1};grid-column:1/-1"><div class="drop-time">${hm(m)}</div><div class="drop-target">${isPast?'':'＋ 拖到這格'}</div></div>`;
  }
- html+='</div>';if(!count)html+='<div class="empty">今天沒有剩餘時間格。</div>';return html;
+ for(const b of blocks){
+  const st=minutes(b.start),en=minutes(b.end),dur=Math.max(1,en-st);if(en<=0||st>=1440)continue;
+  const hour=Math.floor(st/60),offset=st%60,span=Math.max(1,Math.ceil((offset+dur)/60));
+  const title=esc(b.title||taskById(b.taskId)?.name||'任務');
+  const movable=!!b.taskId;
+  const card=`<div class="continuous-event ${movable?'movable-event':''} ${b.fixed?'fixed-event':''}" style="grid-column:2;grid-row:${hour+1}/span ${span};--event-offset:${(offset/60*hourHeight).toFixed(2)}px;--event-height:${Math.max(24,(dur/60*hourHeight)-6).toFixed(2)}px" data-event-block="${b.id}"><div class="drop-event-title">${title}</div><div class="drop-event-meta">${b.start}–${b.end} · ${dur} 分鐘${b.fixed?' · 固定／睡眠':''}</div>${movable?`<button type="button" class="move-handle" data-move-block="${b.id}" aria-label="拖動調整 ${title} 時間">⠿ 按住移動</button>`:(!b.fixed?`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除</button></div>`:'')}</div>`;
+  html+=card;
+ }
+ html+='</div>';return html;
 }
 function bindDragHandles(){
  document.querySelectorAll('[data-drag-task]').forEach(el=>{el.onpointerdown=startTaskDrag;el.oncontextmenu=e=>e.preventDefault()});
@@ -171,4 +170,4 @@ function resetData(){if(!confirm('這會永久清除所有任務及設定，建�
 function refresh(){renderHome();renderTasks();renderSchedule();renderRoster();renderSettings()}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 init();
-setInterval(()=>{if(currentDate===localDate(new Date())){renderHome();if($('schedule').classList.contains('active'))renderSchedule()}},60000);
+setInterval(()=>{if(currentDate===localDate(new Date())){renderHome();if($('schedule').classList.contains('active'))renderSchedule()}},60000)
