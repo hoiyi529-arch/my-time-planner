@@ -60,13 +60,36 @@ function updateDatePickerBounds(){const r=dateLimits(),el=$('scheduleDate');if(e
 function homeDayLabel(date){const r=dateLimits();if(date===r.today)return '今日規劃';if(date===r.min)return '昨天';if(date===r.max)return '明天';return '今日規劃'}
 function moveHomeDay(n){const r=dateLimits(),next=plusDate(currentDate,n);if(next<r.min||next>r.max)return;currentDate=next;updateDatePickerBounds();renderHome()}
 function homeToday(){currentDate=localDate(new Date());updateDatePickerBounds();renderHome()}
+
+// 計算所選日期「現在至午夜」的可用時間。今日由當下分鐘開始；
+// 昨天／明天則以該日完整 00:00–24:00 作為規劃窗口。
+function calculateDayTimeStats(date,blocks){
+ const today=localDate(new Date()),now=new Date();
+ const windowStart=date===today?(now.getHours()*60+now.getMinutes()):0;
+ const windowEnd=1440,windowMinutes=Math.max(0,windowEnd-windowStart);
+ const clip=b=>({start:Math.max(windowStart,minutes(b.start)),end:Math.min(windowEnd,minutes(b.end))});
+ const fixedIntervals=blocks.filter(b=>!b.taskId).map(clip).filter(x=>x.end>x.start).sort((a,b)=>a.start-b.start);
+ // 固定時段如睡眠與更表有重疊時，只扣除一次，避免重複計算。
+ let fixedBusy=0,merged=null;
+ for(const x of fixedIntervals){
+  if(!merged)merged={start:x.start,end:x.end};
+  else if(x.start<=merged.end)merged.end=Math.max(merged.end,x.end);
+  else{fixedBusy+=merged.end-merged.start;merged={start:x.start,end:x.end}}
+ }
+ if(merged)fixedBusy+=merged.end-merged.start;
+ // 任務只計算仍在今日午夜前的部分；已完成的過去時段不再扣除。
+ const assigned=blocks.filter(b=>!!b.taskId).reduce((sum,b)=>{const x=clip(b);return sum+Math.max(0,x.end-x.start)},0);
+ const available=Math.max(0,windowMinutes-fixedBusy);
+ return {available,assigned,remaining:Math.max(0,available-assigned),windowStart,fixedBusy};
+}
+
 function renderHome(){
  currentDate=clampSelectableDate(currentDate);updateDatePickerBounds();
  const d=day(),date=currentDate,shift=rosterShift(date),blocks=allBlocks(date),limits=dateLimits();
  $('homeDayCaption').textContent=homeDayLabel(date);const dateObj=new Date(date+'T12:00:00');$('todayTitle').querySelector('.date-value').textContent=`${dateObj.getMonth()+1}月${dateObj.getDate()}日`;$('todayTitle').querySelector('.date-weekday').textContent=`星期${'日一二三四五六'[dateObj.getDay()]}`;$('todayShift').textContent=shift?`${shift} 更`:'尚未設定';
  $('prevDayBtn').disabled=date===limits.min;$('nextDayBtn').disabled=date===limits.max;$('homeTodayBtn').hidden=date===limits.today;
- const assigned=(d.blocks||[]).filter(b=>b.taskId).reduce((s,b)=>s+duration(b),0);
- const busy=blocks.reduce((s,b)=>s+duration(b),0),available=Math.max(0,1440-busy),remaining=Math.max(0,available-assigned);
+ const stats=calculateDayTimeStats(date,blocks);
+ const available=stats.available,assigned=stats.assigned,remaining=stats.remaining;
  $('available').textContent=(available/60).toFixed(1)+'h';$('planned').textContent=(assigned/60).toFixed(1)+'h';$('remaining').textContent=(remaining/60).toFixed(1)+'h';
  const ts=db.tasks.filter(t=>t.date===date),done=ts.filter(t=>t.done).length;
  $('progressBar').style.width=(ts.length?done/ts.length*100:0)+'%';$('progressText').textContent=`完成 ${done} / ${ts.length} 項任務`;
