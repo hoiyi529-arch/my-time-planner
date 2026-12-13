@@ -7,7 +7,7 @@
 <meta name="description" content="個人每日時間規劃與任務管理">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Time v1.6｜彈性時間軸</title>
+<title>My Time v1.9｜浮動 To-do List</title>
 <style>
 :root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
@@ -95,6 +95,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .drop-event{padding:3px 0}.drop-event.is-dragging{opacity:.35}.drop-slot{touch-action:pan-y}.drop-slot.drop-hover .drop-target{outline:2px solid var(--green);outline-offset:-2px}
 .scheduled-label{color:#527451;font-weight:700}
 @media(max-width:390px){.move-handle{font-size:9px;padding:4px 5px}}
+/* v1.9: floating To-do panel while the right timeline scrolls */
+.home-planning-board>#homePendingCard{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - 108px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;z-index:4}
+.home-planning-board>#homePendingCard::-webkit-scrollbar{width:3px}
+.home-planning-board>#homePendingCard::-webkit-scrollbar-thumb{background:#d9dfd4;border-radius:8px}
+@supports not (height:100dvh){.home-planning-board>#homePendingCard{max-height:calc(100vh - 108px)}}
 /* v1.7: continuous task blocks spanning hourly grid rows */
 .continuous-timeline{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:repeat(24,var(--hour-height,82px));gap:0;isolation:isolate}
 .continuous-timeline .drop-slot{display:grid;grid-template-columns:34px minmax(0,1fr);grid-column:1/-1;height:var(--hour-height,82px);min-height:0;box-sizing:border-box;border-bottom:1px dashed var(--line);gap:3px;z-index:0}
