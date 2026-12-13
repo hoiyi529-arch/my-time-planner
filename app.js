@@ -37,7 +37,7 @@ function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';setTi
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='home')renderHome();if(p==='tasks')renderTasks();if(p==='roster')renderRoster();if(p==='schedule')renderSchedule();if(p==='settings')renderSettings();window.scrollTo(0,0)}
 function init(){
  try{let raw=localStorage.getItem('mytime_v1');if(raw){let x=JSON.parse(raw);db={...db,...x};if(!db.months)db.months={};if(!db.settings)db.settings={};if(!db.settings.shiftTypes)db.settings.shiftTypes={};if(!Array.isArray(db.categories)||!db.categories.length)db.categories=[...DEFAULT_CATS]}}catch(e){console.warn(e)}
- $('scheduleDate').value=currentDate; if($('rosterMonth'))$('rosterMonth').value=rosterMonth;renderHome();
+ updateDatePickerBounds(); if($('rosterMonth'))$('rosterMonth').value=rosterMonth;renderHome();
  if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 function shiftTypes(){return db.settings?.shiftTypes||{}}
@@ -54,12 +54,17 @@ function taskById(id){return db.tasks.find(t=>t.id===id)}
 function fmtDate(s){let d=new Date(s+'T12:00:00');return `${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`}
 function duration(b){let x=minutes(b.end)-minutes(b.start);return x>0?x:0}
 function freeMinutes(date){let blocks=allBlocks(date),busy=blocks.reduce((s,b)=>s+duration(b),0);return Math.max(0,1440-busy)}
-function homeDayLabel(date){const today=localDate(new Date());if(date===today)return '今天';if(date===plusDate(today,-1))return '昨天';if(date===plusDate(today,1))return '明天';return '單日規劃'}
-function moveHomeDay(n){const next=plusDate(currentDate,n);currentDate=next;$('scheduleDate').value=currentDate;renderHome()}
-function homeToday(){currentDate=localDate(new Date());$('scheduleDate').value=currentDate;renderHome()}
+function dateLimits(){const today=localDate(new Date());return {min:plusDate(today,-1),today,max:plusDate(today,1)}}
+function clampSelectableDate(date){const r=dateLimits();return date<r.min?r.min:(date>r.max?r.max:date)}
+function updateDatePickerBounds(){const r=dateLimits(),el=$('scheduleDate');if(el){el.min=r.min;el.max=r.max;el.value=currentDate}}
+function homeDayLabel(date){const r=dateLimits();if(date===r.today)return '今日規劃';if(date===r.min)return '昨天';if(date===r.max)return '明天';return '今日規劃'}
+function moveHomeDay(n){const r=dateLimits(),next=plusDate(currentDate,n);if(next<r.min||next>r.max)return;currentDate=next;updateDatePickerBounds();renderHome()}
+function homeToday(){currentDate=localDate(new Date());updateDatePickerBounds();renderHome()}
 function renderHome(){
- const d=day(),date=currentDate,shift=rosterShift(date),blocks=allBlocks(date);
+ currentDate=clampSelectableDate(currentDate);updateDatePickerBounds();
+ const d=day(),date=currentDate,shift=rosterShift(date),blocks=allBlocks(date),limits=dateLimits();
  $('homeDayCaption').textContent=homeDayLabel(date);$('todayTitle').textContent=fmtDate(date);$('todayShift').textContent=shift?`${shift} 更`:'尚未設定';
+ $('prevDayBtn').disabled=date===limits.min;$('nextDayBtn').disabled=date===limits.max;$('homeTodayBtn').hidden=date===limits.today;
  const assigned=(d.blocks||[]).filter(b=>b.taskId).reduce((s,b)=>s+duration(b),0);
  const busy=blocks.reduce((s,b)=>s+duration(b),0),available=Math.max(0,1440-busy),remaining=Math.max(0,available-assigned);
  $('available').textContent=(available/60).toFixed(1)+'h';$('planned').textContent=(assigned/60).toFixed(1)+'h';$('remaining').textContent=(remaining/60).toFixed(1)+'h';
@@ -68,7 +73,7 @@ function renderHome(){
  $('homeTasks').innerHTML=ts.length?ts.map(taskHTML).join(''):'<div class="empty">這天還沒有安排任務。</div>';
  $('homeTimeline').innerHTML=timelineHTML(date,true);
 }
-function openDate(date){currentDate=date;$('scheduleDate').value=date;renderHome();go('schedule')}
+function openDate(date){currentDate=clampSelectableDate(date);updateDatePickerBounds();renderHome();go('schedule')}
 function taskHTML(t){return `<div class="task ${t.done?'done':''}"><div class="row between"><div><strong class="taskname">${esc(t.name)}</strong><div class="small muted">${t.duration} 分鐘${t.plannedDate?' · 安排日期 '+esc(t.plannedDate):''}</div></div><input type="checkbox" style="width:22px;height:22px;flex:0 0 22px" ${t.done?'checked':''} onchange="toggleDone('${t.id}',this.checked)"></div>${t.note?`<div class="small muted">${esc(t.note)}</div>`:''}<div class="task-actions"><button class="secondary" onclick="editTask('${t.id}')">編輯</button><button class="secondary" onclick="moveTask('${t.id}')">安排／改時間</button><button class="ghost" onclick="deleteTask('${t.id}')">刪除</button></div></div>`}
 function renderTasks(){let s=$('statusFilter').value||'未完成';let arr=db.tasks.filter(t=>(s==='全部'||(s==='已完成'?t.done:!t.done))).sort((a,b)=>(a.done-b.done)||(a.created||0)-(b.created||0));$('taskCount').textContent=`${arr.length} 項`;$('taskList').innerHTML=arr.length?arr.map(taskHTML).join(''):'<div class="empty">沒有任務。</div>'}
 $('taskForm').addEventListener('submit',e=>{e.preventDefault();let t={id:uid(),name:$('taskName').value.trim(),duration:Math.max(5,Number($('taskDuration').value)),plannedDate:$('taskPlanDate').value,note:$('taskNote').value.trim(),date:null,done:false,created:Date.now()};db.tasks.push(t);save();e.target.reset();$('taskDuration').value=30;toast('已加入任務池');renderTasks()});
@@ -79,7 +84,7 @@ function moveTask(id){let t=taskById(id);if(!t)return;let date=prompt('安排日
 function overlap(date,start,end,ignore){return allBlocks(date).some(b=>b.id!==ignore&&minutes(start)<minutes(b.end)&&minutes(end)>minutes(b.start))}
 
 function addBlock(){let title=prompt('時段名稱（例如：午餐／休息）');if(!title)return;let start=prompt('開始時間（HH:MM）','12:00'),end=prompt('結束時間（HH:MM）','13:00');if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(start||'')||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(end||'')||minutes(end)<=minutes(start)){toast('時間格式不正確');return}if(overlap(currentDate,start,end)){toast('此時段與現有安排重疊');return}day().blocks.push({id:uid(),title,start,end,manual:true});save();renderSchedule()}
-function changeDate(){currentDate=$('scheduleDate').value||localDate(new Date());day();renderSchedule();renderHome()}
+function changeDate(){currentDate=clampSelectableDate($('scheduleDate').value||localDate(new Date()));updateDatePickerBounds();day();renderSchedule();renderHome()}
 function saveDayShift(){toast('請到「更表」頁面修改班次');}
 function timelineHTML(date,compact=false){let blocks=allBlocks(date);if(!blocks.length)return '<div class="empty">尚未設定時段。</div>';return `<div class="timeline">${blocks.map(b=>`<div class="event ${b.fixed?'fixed':'taskevent'}"><div class="time">${b.start} – ${b.end} · ${duration(b)} 分鐘</div><strong>${esc(b.title||taskById(b.taskId)?.name||'任務')}</strong>${b.fixed?'<span class="small muted">固定班次／交通</span>':`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改時間</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除時段</button></div>`}</div>`).join('')}</div>`}
 function renderSchedule(){let d=day();$('scheduleDate').value=currentDate;renderSleep();$('scheduleShift').textContent=d.shift?`${d.shift} 更`:'尚未設定';$('scheduleSummary').textContent=`${d.blocks.length} 個已排時段`;renderPending();$('scheduleContent').innerHTML=dropTimelineHTML(currentDate);$('shiftInfo').innerHTML=(shiftBlocks(currentDate)||[]).map(x=>`<div class="row between small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(x.title)}</span><b>${x.start}–${x.end}</b></div>`).join('')||'<div class="empty">沒有預設固定時段。</div>'}

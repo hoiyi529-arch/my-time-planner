@@ -44,7 +44,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .roster-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.roster-day{min-height:62px;border:1px solid var(--line);border-radius:10px;background:#fffefa;padding:5px 2px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.roster-day .daynum{font-size:11px;color:var(--muted)}.roster-day .shiftcode{font-size:12px;font-weight:700}.roster-day.emptyday{background:transparent;border-color:transparent}.roster-day.today{outline:2px solid var(--green)}.roster-legend{line-height:1.8;margin-top:10px}
 
 .shift-readonly{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border-radius:12px;background:#eef2e9;color:#30392f;font-weight:700}.roster-editor{display:none;position:fixed;inset:0;background:rgba(25,30,25,.38);z-index:1000;align-items:center;justify-content:center;padding:20px}.roster-editor.show{display:flex}.roster-editor-card{width:min(100%,420px);background:#fffefa;border-radius:22px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.18)}.roster-editor-card select{width:100%;margin:12px 0 18px}.roster-editor-card .inline{display:flex;gap:10px}.roster-editor-card .inline button{flex:1}.sleep-entry{padding:9px 0;border-bottom:1px solid var(--line)}.sleep-entry:last-child{border-bottom:0}.sleep-entry .small{color:var(--muted)}input[type="datetime-local"]{min-width:0;width:100%;font-size:14px}.sleep-badge{display:inline-block;padding:3px 8px;border-radius:8px;background:#eef2e9;color:#435342;font-size:12px;margin-left:5px}
-.day-switch{display:flex;align-items:center;justify-content:space-between;gap:10px}.day-switch button{min-width:44px;padding:10px 13px;font-size:20px;line-height:1}.day-switch .date-center{flex:1;text-align:center;min-width:0}.day-switch .date-center h2{margin:4px 0 0;font-size:20px}.day-switch .day-caption{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1px}
+ .date-inline{display:flex;align-items:center;gap:5px;margin-top:2px}.date-inline h2{margin:0;font-size:22px}.date-arrow{width:34px;min-width:34px;padding:5px 0;font-size:22px;line-height:1;border-radius:10px}.date-arrow:disabled{opacity:.28;cursor:default}.today-return{font-size:11px;padding:6px 9px;margin-top:5px}
 </style>
 </head>
 <body>
@@ -52,18 +52,24 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <main>
 <section id="home" class="page active">
  <div class="card">
-  <div class="day-switch">
-   <button class="secondary" aria-label="前一天" onclick="moveHomeDay(-1)">‹</button>
-   <div class="date-center"><div class="day-caption" id="homeDayCaption">今日規劃</div><h2 id="todayTitle">—</h2></div>
-   <button class="secondary" aria-label="後一天" onclick="moveHomeDay(1)">›</button>
+  <div class="row between">
+   <div style="min-width:0">
+    <div class="muted small" id="homeDayCaption">今日規劃</div>
+    <div class="date-inline">
+     <button class="secondary date-arrow" id="prevDayBtn" aria-label="前一天" onclick="moveHomeDay(-1)">‹</button>
+     <h2 id="todayTitle">—</h2>
+     <button class="secondary date-arrow" id="nextDayBtn" aria-label="後一天" onclick="moveHomeDay(1)">›</button>
+    </div>
+    <button class="secondary today-return" id="homeTodayBtn" onclick="homeToday()" hidden>回到今天</button>
+   </div>
+   <button class="secondary" onclick="openDate(currentDate)">安排時間</button>
   </div>
-  <div class="row between" style="margin-top:12px"><span class="muted small">當日班次</span><strong id="todayShift" class="shift-readonly">尚未設定</strong></div>
+  <div class="row between" style="margin-top:12px"><span class="muted small">今日班次</span><strong id="todayShift" class="shift-readonly">尚未設定</strong></div>
   <div class="stats"><div class="stat"><b id="available">—</b><span>預計可用時間</span></div><div class="stat"><b id="planned">—</b><span>已安排任務</span></div><div class="stat"><b id="remaining">—</b><span>尚餘時間</span></div></div>
   <div class="progress"><div id="progressBar"></div></div><div class="muted small" id="progressText" style="margin-top:7px">完成 0 / 0 項任務</div>
-  <div class="row between" style="margin-top:12px"><button class="secondary" onclick="homeToday()">回到今天</button><button class="secondary" onclick="openDate(currentDate)">安排時間</button></div>
  </div>
- <div class="card"><div class="row between"><h2>當日任務</h2><button onclick="go('tasks')">＋ 新增任務</button></div><div id="homeTasks"></div></div>
- <div class="card"><div class="row between"><h2>當日時間線</h2><button class="secondary" onclick="openDate(currentDate)">查看全部</button></div><div id="homeTimeline"></div></div>
+ <div class="card"><div class="row between"><h2>今日任務</h2><button onclick="go('tasks')">＋ 新增任務</button></div><div id="homeTasks"></div></div>
+ <div class="card"><div class="row between"><h2>今日時間線</h2><button class="secondary" onclick="openDate(currentDate)">查看全部</button></div><div id="homeTimeline"></div></div>
 </section>
 <section id="tasks" class="page">
  <div class="card"><h2>新增任務</h2>
@@ -82,7 +88,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
  </div>
  <div class="card" id="pendingCard"><div class="row between"><div><h2 style="margin-bottom:3px">待安排 To-do</h2><span class="muted small" id="pendingCount">0 項未安排</span></div><button class="secondary" id="pendingToggle" onclick="togglePending()">收合</button></div><p class="drop-help">只顯示可安排時段，每格 1 小時。工作及交通等固定時段會自動隱藏；按住任務右側「拖曳」放到可用時段。</p><div id="pendingContent"></div></div>
  <div class="card" id="sleepCard"><h2>睡眠計劃及實際紀錄</h2><p class="muted small">計劃睡眠與實際睡眠分開記錄；可新增多段睡眠或小睡。</p><div class="inline"><div><label>計劃入睡</label><input id="plannedSleepStart" type="datetime-local"></div><div><label>計劃起床</label><input id="plannedSleepEnd" type="datetime-local"></div></div><button class="secondary" onclick="savePlannedSleep()">儲存當日睡眠計劃</button><hr><h3>實際睡眠紀錄</h3><div id="actualSleepList"></div><div class="inline"><div><label>開始</label><input id="actualSleepStart" type="datetime-local"></div><div><label>結束</label><input id="actualSleepEnd" type="datetime-local"></div></div><button onclick="addActualSleep()">＋ 新增實際睡眠／小睡</button></div>
- <div class="card"><div class="row between"><h2>當日時間線</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
+ <div class="card"><div class="row between"><h2>今日時間線</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
  <div class="card"><h2>固定時段</h2><div id="shiftInfo"></div></div>
 </section>
 <section id="roster" class="page">
