@@ -70,8 +70,12 @@ function renderHome(){
  $('available').textContent=(available/60).toFixed(1)+'h';$('planned').textContent=(assigned/60).toFixed(1)+'h';$('remaining').textContent=(remaining/60).toFixed(1)+'h';
  const ts=db.tasks.filter(t=>t.date===date),done=ts.filter(t=>t.done).length;
  $('progressBar').style.width=(ts.length?done/ts.length*100:0)+'%';$('progressText').textContent=`完成 ${done} / ${ts.length} 項任務`;
- $('homeTasks').innerHTML=ts.length?ts.map(taskHTML).join(''):'<div class="empty">這天還沒有安排任務。</div>';
- $('homeTimeline').innerHTML=timelineHTML(date,true);
+ const pending=db.tasks.filter(t=>!t.done&&(!t.date||t.date===date)&&(!t.plannedDate||t.plannedDate===date)).sort((a,b)=>(a.created||0)-(b.created||0));
+ $('homePendingCount').textContent=`${pending.length} 項未安排`;
+ $('homePendingContent').innerHTML=pending.length?`<div class="pending-list">${pending.map(t=>`<div class="pending-task" data-pending-id="${t.id}"><div class="pending-main"><strong>${esc(t.name)}</strong><div class="meta">${t.duration} 分鐘${t.plannedDate?' · '+esc(t.plannedDate):''}</div></div><button class="drag-handle" type="button" data-drag-task="${t.id}" aria-label="拖曳 ${esc(t.name)}">⠿ 拖曳</button></div>`).join('')}</div>`:'<div class="empty">沒有待安排任務</div>';
+ $('homeScheduleSummary').textContent=`${blocks.length} 個時段`;
+ $('homeScheduleContent').innerHTML=dropTimelineHTML(date);
+ bindDragHandles();
 }
 function openDate(date){currentDate=clampSelectableDate(date);updateDatePickerBounds();renderHome();go('schedule')}
 function taskHTML(t){return `<div class="task ${t.done?'done':''}"><div class="row between"><div><strong class="taskname">${esc(t.name)}</strong><div class="small muted">${t.duration} 分鐘${t.plannedDate?' · 安排日期 '+esc(t.plannedDate):''}</div></div><input type="checkbox" style="width:22px;height:22px;flex:0 0 22px" ${t.done?'checked':''} onchange="toggleDone('${t.id}',this.checked)"></div>${t.note?`<div class="small muted">${esc(t.note)}</div>`:''}<div class="task-actions"><button class="secondary" onclick="editTask('${t.id}')">編輯</button><button class="secondary" onclick="moveTask('${t.id}')">安排／改時間</button><button class="ghost" onclick="deleteTask('${t.id}')">刪除</button></div></div>`}
