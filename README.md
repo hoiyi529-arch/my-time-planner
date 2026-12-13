@@ -1,13 +1,13 @@
-# My Time v1.13｜日期待辦及優先分類
+# My Time v1.14
 
-本版本以 v1.12 為基礎，保留原有本機資料鍵 `mytime_v1`。
+Personal Daily Planner PWA. Local-only data is stored in `localStorage` under the existing key `mytime_v1`.
 
-## v1.13 更新
-- 任務新增三種優先分類：必須做（粉紅色）、應該做（黃色）、可以做（綠色）。任務池及每日 To-do 卡片整個方塊會使用對應顏色。
-- 新增任務時可指定「只安排在日期」。指定日期的任務只會出現在該日 To-do List。
-- 未指定日期的任務只留在任務池，不會自動出現在昨天、今天及明天。
-- 舊資料及匯入資料若沒有優先分類，會預設為「應該做」，不會丟失任務。
-- 保留 v1.12 的跨日時間軸、取消安排、睡眠衝突及 v1.11 手動完成邏輯。
+## v1.14 updates
+- Fixed task date validation and replaced the text date prompt with the native date picker (limited to yesterday, today, and tomorrow).
+- Made the daily timeline height adaptive to the latest visible event, with a control to expand to all 24 hours.
+- Applied the existing Must / Should / Could priority colors to scheduled task blocks.
+- Added a visible “取消安排” action to scheduled task blocks while keeping drag-to-move.
+- Bumped the service worker cache version to ensure updated assets are fetched without clearing site data.
 
-## 更新
-先匯出 JSON 備份，解壓後將六個檔案覆蓋 GitHub Pages repository 根目錄同名檔案。不要清除瀏覽器網站資料。
+## Deploy
+Upload the six app files (`index.html`, `app.js`, `sw.js`, `manifest.webmanifest`, `icon.svg`, `README.md`) to the repository root. Do not clear Chrome site data; export a JSON backup before updating.

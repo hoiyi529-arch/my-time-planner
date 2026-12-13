@@ -135,6 +135,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .task-priority-row select{max-width:175px;padding:6px 8px;font-size:11px;background:rgba(255,255,255,.65)}
 .task-date-help{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 0 0}
 .home-planning-board .pending-task.priority-must,.home-planning-board .pending-task.priority-should,.home-planning-board .pending-task.priority-could{border-width:1px}
+
+/* v1.14: compact adaptive timeline, priority-colored scheduled tasks and explicit unschedule */
+.continuous-event.movable-event.priority-must{background:#f8e2e5;border-color:#e9c4ca;color:#53373b}
+.continuous-event.movable-event.priority-should{background:#f8edc9;border-color:#eadba5;color:#594b28}
+.continuous-event.movable-event.priority-could{background:#e2eee1;border-color:#c7ddc5;color:#36523a}
+.continuous-event.movable-event.priority-must .drop-event-meta{color:#76565c}
+.continuous-event.movable-event.priority-should .drop-event-meta{color:#77683e}
+.continuous-event.movable-event.priority-could .drop-event-meta{color:#567257}
+.continuous-event.movable-event{min-height:68px;overflow:visible}
+.event-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;pointer-events:auto}
+.continuous-event .event-actions .move-handle{margin-top:0;pointer-events:auto}
+.unschedule-button{border:0;border-radius:7px;padding:4px 6px;background:rgba(255,255,255,.72);color:var(--ink);font-size:9px;line-height:1.2;pointer-events:auto;touch-action:manipulation}
+.timeline-expand{display:block;width:100%;margin-top:8px;padding:8px 10px;font-size:11px}
+
 </style>
 </head>
 <body>
