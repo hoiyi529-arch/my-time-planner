@@ -63,7 +63,7 @@ function homeToday(){currentDate=localDate(new Date());updateDatePickerBounds();
 function renderHome(){
  currentDate=clampSelectableDate(currentDate);updateDatePickerBounds();
  const d=day(),date=currentDate,shift=rosterShift(date),blocks=allBlocks(date),limits=dateLimits();
- $('homeDayCaption').textContent=homeDayLabel(date);$('todayTitle').textContent=fmtDate(date);$('todayShift').textContent=shift?`${shift} 更`:'尚未設定';
+ $('homeDayCaption').textContent=homeDayLabel(date);const dateObj=new Date(date+'T12:00:00');$('todayTitle').querySelector('.date-value').textContent=`${dateObj.getMonth()+1}月${dateObj.getDate()}日`;$('todayTitle').querySelector('.date-weekday').textContent=`星期${'日一二三四五六'[dateObj.getDay()]}`;$('todayShift').textContent=shift?`${shift} 更`:'尚未設定';
  $('prevDayBtn').disabled=date===limits.min;$('nextDayBtn').disabled=date===limits.max;$('homeTodayBtn').hidden=date===limits.today;
  const assigned=(d.blocks||[]).filter(b=>b.taskId).reduce((s,b)=>s+duration(b),0);
  const busy=blocks.reduce((s,b)=>s+duration(b),0),available=Math.max(0,1440-busy),remaining=Math.max(0,available-assigned);
