@@ -54,14 +54,19 @@ function taskById(id){return db.tasks.find(t=>t.id===id)}
 function fmtDate(s){let d=new Date(s+'T12:00:00');return `${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`}
 function duration(b){let x=minutes(b.end)-minutes(b.start);return x>0?x:0}
 function freeMinutes(date){let blocks=allBlocks(date),busy=blocks.reduce((s,b)=>s+duration(b),0);return Math.max(0,1440-busy)}
+function homeDayLabel(date){const today=localDate(new Date());if(date===today)return '今天';if(date===plusDate(today,-1))return '昨天';if(date===plusDate(today,1))return '明天';return '單日規劃'}
+function moveHomeDay(n){const next=plusDate(currentDate,n);currentDate=next;$('scheduleDate').value=currentDate;renderHome()}
+function homeToday(){currentDate=localDate(new Date());$('scheduleDate').value=currentDate;renderHome()}
 function renderHome(){
- const base=currentDate;
- $('homeDays').innerHTML=[-1,0,1].map(offset=>{const date=plusDate(base,offset),d=db.days[date]||{blocks:[],actualSleep:[]},shift=rosterShift(date),blocks=allBlocks(date),assigned=(d.blocks||[]).filter(b=>b.taskId).reduce((s,b)=>s+duration(b),0),busy=blocks.reduce((s,b)=>s+duration(b),0),available=Math.max(0,1440-busy),tasks=db.tasks.filter(t=>t.date===date),done=tasks.filter(t=>t.done).length,planned=d.plannedSleepStart&&d.plannedSleepEnd?`${new Date(d.plannedSleepStart).toLocaleString()} – ${new Date(d.plannedSleepEnd).toLocaleString()}`:'尚未設定睡眠計劃',label=offset===-1?'昨天':offset===0?'今天':'明天';
- const timeline=blocks.length?blocks.map(b=>`<div class="mini-event ${b.sleep?'sleep-event':b.fixed?'fixed':''}"><span>${b.start}–${b.end}</span><b>${esc(b.title||taskById(b.taskId)?.name||'任務')}</b></div>`).join(''):'<div class="empty">尚未安排時段</div>';
- const taskHtml=tasks.length?tasks.map(t=>`<div class="mini-task ${t.done?'done':''}">${esc(t.name)} <span>${t.done?'✓':(t.duration+' 分')}</span></div>`).join(''):'<div class="small muted">沒有已安排任務</div>';
- return `<article class="day-card ${offset===0?'selected-day':''}"><div class="row between"><div><span class="day-label">${label}</span><h2>${fmtDate(date)}</h2></div><button class="secondary" onclick="openDate('${date}')">${offset===0?'安排時間':'查看／編輯'}</button></div><div class="row between"><span class="muted small">班次</span><b class="shift-readonly">${esc(shift?shift+' 更':'尚未設定')}</b></div><div class="day-stats"><div><b>${(available/60).toFixed(1)}h</b><span>預計可用</span></div><div><b>${(assigned/60).toFixed(1)}h</b><span>已排任務</span></div><div><b>${(Math.max(0,available-assigned)/60).toFixed(1)}h</b><span>尚餘</span></div></div><div class="sleep-summary"><span>睡眠計劃</span><b>${esc(planned)}</b><small>${d.actualSleep?.length?`已記錄 ${d.actualSleep.length} 段實際睡眠（以實際時段計算）`:'尚未輸入實際睡眠'}</small></div><div class="mini-section"><b>任務</b>${taskHtml}<div class="small muted">完成 ${done} / ${tasks.length} 項</div></div><div class="mini-section"><b>時間線</b>${timeline}</div></article>`;
- }).join('');
- $('todayTitle').textContent=fmtDate(base);$('todayShift').textContent=rosterShift(base)?`${rosterShift(base)} 更`:'尚未設定';
+ const d=day(),date=currentDate,shift=rosterShift(date),blocks=allBlocks(date);
+ $('homeDayCaption').textContent=homeDayLabel(date);$('todayTitle').textContent=fmtDate(date);$('todayShift').textContent=shift?`${shift} 更`:'尚未設定';
+ const assigned=(d.blocks||[]).filter(b=>b.taskId).reduce((s,b)=>s+duration(b),0);
+ const busy=blocks.reduce((s,b)=>s+duration(b),0),available=Math.max(0,1440-busy),remaining=Math.max(0,available-assigned);
+ $('available').textContent=(available/60).toFixed(1)+'h';$('planned').textContent=(assigned/60).toFixed(1)+'h';$('remaining').textContent=(remaining/60).toFixed(1)+'h';
+ const ts=db.tasks.filter(t=>t.date===date),done=ts.filter(t=>t.done).length;
+ $('progressBar').style.width=(ts.length?done/ts.length*100:0)+'%';$('progressText').textContent=`完成 ${done} / ${ts.length} 項任務`;
+ $('homeTasks').innerHTML=ts.length?ts.map(taskHTML).join(''):'<div class="empty">這天還沒有安排任務。</div>';
+ $('homeTimeline').innerHTML=timelineHTML(date,true);
 }
 function openDate(date){currentDate=date;$('scheduleDate').value=date;renderHome();go('schedule')}
 function taskHTML(t){return `<div class="task ${t.done?'done':''}"><div class="row between"><div><strong class="taskname">${esc(t.name)}</strong><div class="small muted">${t.duration} 分鐘${t.plannedDate?' · 安排日期 '+esc(t.plannedDate):''}</div></div><input type="checkbox" style="width:22px;height:22px;flex:0 0 22px" ${t.done?'checked':''} onchange="toggleDone('${t.id}',this.checked)"></div>${t.note?`<div class="small muted">${esc(t.note)}</div>`:''}<div class="task-actions"><button class="secondary" onclick="editTask('${t.id}')">編輯</button><button class="secondary" onclick="moveTask('${t.id}')">安排／改時間</button><button class="ghost" onclick="deleteTask('${t.id}')">刪除</button></div></div>`}
