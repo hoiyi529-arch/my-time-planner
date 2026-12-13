@@ -182,7 +182,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
  <div class="card"><h2>新增任務</h2>
   <form id="taskForm">
    <label>任務名稱</label><input id="taskName" required maxlength="80" placeholder="例如：日文 N2 文法溫習">
-   <div class="formgrid"><div><label>預計時間（分鐘）</label><input id="taskDuration" type="number" min="5" max="720" step="5" value="30" required></div><div><label>只安排在日期（選填）</label><input id="taskPlanDate" type="date"></div><div><label>任務分類</label><select id="taskPriority"><option value="must">必須做（粉紅色）</option><option value="should" selected>應該做（黃色）</option><option value="could">可以做（綠色）</option></select></div><div class="wide"><label>備註（選填）</label><input id="taskNote" maxlength="160" placeholder="補充說明"></div></div><p class="task-date-help">指定日期：只會出現在該日 To-do List。未指定日期：只留在任務池，不會自動出現在昨天、今天及明天。</p>
+   <div class="formgrid"><div><label>預計時間（分鐘）</label><input id="taskDuration" type="number" min="5" max="720" step="5" value="30" required></div><div><label>只安排在日期（選填）</label><select id="taskPlanDate"><option value="" selected>無日期（留在任務池）</option><option value="today">今日（只加入今日 To-do）</option><option value="tomorrow">明天（只加入明日 To-do）</option></select></div><div><label>任務分類</label><select id="taskPriority"><option value="must">必須做（粉紅色）</option><option value="should" selected>應該做（黃色）</option><option value="could">可以做（綠色）</option></select></div><div class="wide"><label>備註（選填）</label><input id="taskNote" maxlength="160" placeholder="補充說明"></div></div><p class="task-date-help">只可選無日期、今日或明天。無日期會留在任務池；指定今日或明天只會加入該日 To-do List，不會自動安排時間。</p>
    <button style="width:100%;margin-top:14px">加入任務池</button>
   </form>
  </div>
