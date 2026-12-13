@@ -7,7 +7,7 @@
 <meta name="description" content="個人每日時間規劃與任務管理">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Time v1.9｜浮動 To-do List</title>
+<title>My Time v1.12｜跨日時間軸及衝突管理</title>
 <style>
 :root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
@@ -122,6 +122,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .elapsed-summary{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 8px;padding:6px 7px;border-radius:9px;background:#f5f3ed;color:var(--muted);font-size:9px}
 .elapsed-summary>span:first-child{font-weight:700;color:var(--ink);margin-right:2px}
 .elapsed-summary>span:not(:first-child){padding:3px 5px;border-radius:6px;background:#ebe9e1}
+
+/* v1.12: cross-midnight tasks, cancel action, compact timeline tail */
+.unschedule-inline{display:inline-block;margin:5px 0 0 4px;padding:4px 6px;border:1px solid #d8ddd3;border-radius:7px;background:#fffefa;color:#59675a;font-size:9px;pointer-events:auto}
+.projected-event{background:#eaf0e6;border-style:dashed}
+.continuous-timeline{min-height:0}
+
+
+/* v1.12: cross-midnight tasks, cancel action, compact timeline tail */
+.unschedule-inline{display:inline-block;margin:5px 0 0 4px;padding:4px 6px;border:1px solid #d8ddd3;border-radius:7px;background:#fffefa;color:#59675a;font-size:9px;pointer-events:auto}
+.projected-event{background:#eaf0e6;border-style:dashed}
+.continuous-timeline{min-height:0}
+
 </style>
 </head>
 <body>
@@ -193,3 +205,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>FM</option><option>T</option><option>N</option><option>F</option><option>(F)</option><option>C</option><option>M-t4</option><option>MC</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
 <script src="app.js"></script>
 </body></html>
+<style>
+/* v1.12: prevent the right timeline card from stretching into unused vertical space */
+.home-planning-board>#homeTimelineBoard{align-self:start;height:max-content;min-height:0}
+.home-planning-board .continuous-timeline{align-content:start}
+</style>
