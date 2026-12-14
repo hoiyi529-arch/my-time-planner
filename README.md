@@ -1,20 +1,20 @@
-# My Time 2.0 — 測試版
+# My Time 2.1
 
-此版本以 My Time v1.15 的本機資料結構為基礎，沿用 `localStorage` key `mytime_v1`。首次讀取舊資料時會先建立 `mytime_v2_migration_backup` 原始 JSON 備份（只建立一次），並將更表中的 FM 正規化為 M。
+My Time 2.1 is based on the uploaded My Time 2.0 project. It retains the existing local data model and `localStorage` key `mytime_v1`.
 
-## 本版改動
-- 底部五個固定導覽：每日、時間軸、任務、更表、設定；時間軸位於第二位。
-- Daily 移除重複的「安排時間」入口；日期與星期獨立顯示，班次方塊在左、文字在右。
-- Daily To-do 以 Must／Should／Could 排序，使用較精簡的任務列。
-- 時間軸採左右分欄：左側 To-do sticky 固定可見，右側時間軸獨立捲動。
-- 時間軸固定顯示所選日期 00:00–24:00，不再以當前時間滾動成翌日 24 小時；任務依原始時間位置呈現。
-- 每項跨小時任務以連續區塊顯示，不按小時拆成多個任務卡。
-- 預計起床／睡覺時間界定每日計劃範圍，並在時間軸顯示非計劃睡眠區段；主頁可用時間仍按起床至睡覺窗口扣除固定班次／交通計算。
-- 不提供實際睡眠、小睡或睡眠時數回顧功能。
-- 保留七日完成任務規則、逾期任務處理、JSON 匯入匯出及既有本機資料。
+## 2.1 updates
+- Fixed periods such as sleep, work and commute are displayed as compact markers rather than large blocks filling their full duration.
+- Added completion checkboxes to To-do cards in the Time Axis page. Completing a task removes its scheduled block and updates the completed-task record using the existing completion logic.
+- Clarified sleep planning inputs: the wake time belongs to the selected date (for example, today's already-completed morning wake time); tomorrow's wake time is entered after switching to tomorrow.
+- Improved vertical touch scrolling in the timeline panel so the full 00:00–24:00 range can be reached on mobile.
+- Fixed CSS accidentally placed after the closing HTML tag, which caused CSS source text to appear at the bottom of the page.
 
-## 部署
-將 ZIP 內六個檔案直接放在 GitHub Pages repository 根目錄，覆蓋同名檔案。部署完成後重新開啟網站。不要清除 Chrome 網站資料；本機資料仍存於 `mytime_v1`。
+## Data safety
+- Existing `mytime_v1` local data key and task/day/roster structure are retained.
+- Do not clear browser site data. Export a JSON backup before deployment as an additional precaution.
 
-## 檢查範圍與限制
-已執行 JavaScript 語法檢查、ZIP 完整性檢查及部分靜態結構檢查。尚未完成 Samsung 手機實機測試、觸控拖曳測試及真實 v1.15 資料遷移測試。本 ZIP 應先作測試版，不應視為已完成全部驗收的正式版。
+## Deploy
+Upload the six files in this ZIP to the root of the existing GitHub Pages repository, replacing files with the same names. After deployment, reopen the website. The service worker cache name has been updated for 2.1.
+
+## Verification limits
+JavaScript syntax, ZIP integrity and source structure are checked for this package. Physical Samsung-device touch and drag behavior still requires testing on the user's device.
