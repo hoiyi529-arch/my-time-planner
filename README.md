@@ -1,18 +1,20 @@
-# My Time 2.2
+# My Time 2.1
 
-本版以 My Time 2.1 為基礎，沿用 `localStorage` key `mytime_v1`，不清除既有本機資料。
+My Time 2.1 is based on the uploaded My Time 2.0 project. It retains the existing local data model and `localStorage` key `mytime_v1`.
 
-## My Time 2.2 修改
-- 時間軸只顯示今日目前時間起至計劃結束的可安排區域；已過去的時段不再佔用畫面。
-- 睡眠／計劃結束後以緊湊灰色區塊表示；工作及其他固定時段改為較小色塊。
-- 完成勾選移至時間軸內已安排任務卡片；左側待辦卡不再顯示完成勾選。
-- 已安排任務可拖回左側 To-do 區域取消安排，亦保留「取消安排」按鈕。
-- 今日可用時間改為從目前時間（或計劃起床時間，以較晚者為準）計至計劃睡覺時間，並扣除固定班次／交通時段。
-- 修正 HTML 結尾外洩出的 CSS，避免所有頁面顯示英文程式碼。
-- 更新 Service Worker 快取版本。
+## 2.1 updates
+- Fixed periods such as sleep, work and commute are displayed as compact markers rather than large blocks filling their full duration.
+- Added completion checkboxes to To-do cards in the Time Axis page. Completing a task removes its scheduled block and updates the completed-task record using the existing completion logic.
+- Clarified sleep planning inputs: the wake time belongs to the selected date (for example, today's already-completed morning wake time); tomorrow's wake time is entered after switching to tomorrow.
+- Improved vertical touch scrolling in the timeline panel so the full 00:00–24:00 range can be reached on mobile.
+- Fixed CSS accidentally placed after the closing HTML tag, which caused CSS source text to appear at the bottom of the page.
 
-## 部署
-先匯出 JSON 備份。將 ZIP 內六個檔案放到 GitHub Pages repository 根目錄並覆蓋同名檔案。不要清除 Chrome 網站資料；資料仍存於 `mytime_v1`。
+## Data safety
+- Existing `mytime_v1` local data key and task/day/roster structure are retained.
+- Do not clear browser site data. Export a JSON backup before deployment as an additional precaution.
 
-## 測試限制
-已執行 JavaScript 語法檢查及 ZIP 完整性檢查。尚未完成 Samsung 手機實機拖曳、跨頁面操作及真實資料驗收。
+## Deploy
+Upload the six files in this ZIP to the root of the existing GitHub Pages repository, replacing files with the same names. After deployment, reopen the website. The service worker cache name has been updated for 2.1.
+
+## Verification limits
+JavaScript syntax, ZIP integrity and source structure are checked for this package. Physical Samsung-device touch and drag behavior still requires testing on the user's device.
