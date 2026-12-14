@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FAF8F3">
+<meta name="theme-color" content="#f5f3ec">
 <meta name="description" content="個人每日時間規劃與任務管理">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Time 2.0.13｜日期待辦及優先分類</title>
+<title>My Time 2.0｜每日任務規劃</title>
 <style>
 :root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
@@ -149,7 +149,24 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .unschedule-button{border:0;border-radius:7px;padding:4px 6px;background:rgba(255,255,255,.72);color:var(--ink);font-size:9px;line-height:1.2;pointer-events:auto;touch-action:manipulation}
 .timeline-expand{display:block;width:100%;margin-top:8px;padding:8px 10px;font-size:11px}
 
-.completed-tasks{margin:8px 0;padding:10px 12px;background:#f5f2eb;border-radius:12px;font-size:13px}.completed-tasks summary{font-weight:700;cursor:pointer;color:var(--muted)}.completed-row{display:flex;align-items:center;gap:9px;padding:7px 0;color:var(--muted);text-decoration:line-through}.completed-row input{width:20px;flex:0 0 20px}.pending-task input[type=checkbox]{width:20px;flex:0 0 20px}.task-form-note{font-size:11px;color:var(--muted)}
+
+/* My Time 2.0 daily-first redesign */
+:root{--bg:#FAF8F3;--paper:#fffefa;--ink:#34372f;--muted:#858477;--line:#e9e4da;--green:#786b58;--green2:#e9ede5;--shadow:0 3px 14px #4c46350b}
+header{padding-top:26px}header h1{font-size:32px}header p{font-size:15px}
+.home-planning-board,.planning-board{grid-template-columns:1fr!important}
+.daily-tasks-card{padding:17px}
+.daily-priority-group{margin-top:14px}.daily-priority-heading{font-size:13px;font-weight:750;margin:0 0 7px;color:#756b5b;display:flex;align-items:center;gap:7px}
+.daily-priority-heading:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--priority)}
+.priority-must{--priority:#d99ca7;background:#f8e7e9!important;border-color:#edd0d4!important}
+.priority-should{--priority:#d1b75f;background:#fbf2d7!important;border-color:#eee1b5!important}
+.priority-could{--priority:#91ad8c;background:#eaf1e7!important;border-color:#d6e3d2!important}
+.daily-task-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:12px;margin:7px 0;background:#fffefa}
+.daily-task-row input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:#786b58}
+.daily-task-main{flex:1;min-width:0}.daily-task-main strong{display:block;overflow-wrap:anywhere}.daily-task-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.completed-details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;color:var(--muted)}.completed-details summary{cursor:pointer;font-size:13px;font-weight:650}
+.completed-task{opacity:.72}.completed-task strong{text-decoration:line-through}
+#homeScheduleSummary{margin-top:3px}
+@media(max-width:520px){.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}.card{border-radius:18px}}
 </style>
 </head>
 <body>
@@ -173,21 +190,22 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <div class="stats"><div class="stat"><b id="available">—</b><span>預計可用時間</span></div><div class="stat"><b id="planned">—</b><span>已安排任務</span></div><div class="stat"><b id="remaining">—</b><span>尚餘時間</span></div></div>
   <div class="progress"><div id="progressBar"></div></div><div class="muted small" id="progressText" style="margin-top:7px">完成 0 / 0 項任務</div>
  </div>
- <div class="planning-board home-planning-board">
-  <div class="card" id="homePendingCard"><div class="row between" style="align-items:flex-start;gap:4px"><div><h2>To-do List</h2><span class="muted small" id="homePendingCount">0 項未安排</span></div><button class="secondary" onclick="go('tasks')" style="font-size:10px;padding:5px 7px">＋ 新增</button></div><div id="homePendingContent"></div></div>
-  <div class="card" id="homeTimelineBoard"><div class="row between" style="align-items:flex-start;gap:4px"><h2>時間軸</h2><span class="muted small" id="homeScheduleSummary"></span></div><div id="homeScheduleContent"></div></div>
+ <div class="card daily-tasks-card">
+  <div class="row between"><div><h2>今日 To-do</h2><span class="muted small" id="homePendingCount">0 項任務</span></div><button class="secondary" onclick="go('tasks')">＋ 新增任務</button></div>
+  <div id="homePendingContent"></div>
+  <details class="completed-details" id="completedDetails"><summary>已完成 <span id="completedCount">0</span> 項</summary><div id="homeCompletedContent"></div></details>
  </div>
- <div class="card home-sleep-link"><div class="row between"><div><h2>睡眠計劃及實際紀錄</h2><span class="muted small">睡眠設定及紀錄放在時間規劃頁面</span></div><button class="secondary" onclick="openDate(currentDate)">查看／編輯</button></div></div>
+ <div class="card"><div class="row between"><div><h2>時間安排</h2><p class="muted small">時間軸只作彈性參考，不需要完全跟足。</p></div><button onclick="openDate(currentDate)">安排時間</button></div><div class="small muted" id="homeScheduleSummary">可按需要把任務放到時間軸。</div></div>
 </section>
 <section id="tasks" class="page">
- <div class="card"><div class="row between"><h2>Tasks</h2><span class="muted small">只安排今天及明天</span></div>
+ <div class="card"><h2>新增任務</h2>
   <form id="taskForm">
-   <label>任務名稱</label><input id="taskName" required maxlength="80" placeholder="想做甚麼？">
-   <div class="formgrid"><div><label>預計時間（分鐘，可留空）</label><input id="taskDuration" type="number" min="5" max="720" step="5" placeholder="未估算"></div><div><label>安排日期</label><select id="taskPlanDate"><option value="today" selected>今天</option><option value="tomorrow">明天</option></select></div><div><label>優先級</label><select id="taskPriority"><option value="must">Must｜必須做</option><option value="should" selected>Should｜應該做</option><option value="could">Could｜可以做</option></select></div><div class="wide"><label>備註（選填）</label><input id="taskNote" maxlength="160" placeholder="補充說明"></div></div>
-   <button style="width:100%;margin-top:14px">＋ 新增任務</button>
+   <label>任務名稱</label><input id="taskName" required maxlength="80" placeholder="例如：日文 N2 文法溫習">
+   <div class="formgrid"><div><label>預計時間（分鐘，可留空）</label><input id="taskDuration" type="number" min="5" max="720" step="5" placeholder="例如 45"></div><div><label>只安排在日期（選填）</label><select id="taskPlanDate"><option value="" selected>無日期（留在任務池）</option><option value="today">今日（只加入今日 To-do）</option><option value="tomorrow">明天（只加入明日 To-do）</option></select></div><div><label>任務分類</label><select id="taskPriority"><option value="must">必須做（粉紅色）</option><option value="should" selected>應該做（黃色）</option><option value="could">可以做（綠色）</option></select></div><div class="wide"><label>備註（選填）</label><input id="taskNote" maxlength="160" placeholder="補充說明"></div></div><p class="task-date-help">只可選無日期、今日或明天。無日期會留在任務池；指定今日或明天只會加入該日 To-do List，不會自動安排時間。</p>
+   <button style="width:100%;margin-top:14px">新增任務</button>
   </form>
  </div>
- <div class="card"><div class="row between"><h2>任務清單</h2><span class="muted small" id="taskCount"></span></div><div class="inline"><select id="taskDayFilter" onchange="renderTasks()"><option value="today">今天</option><option value="tomorrow">明天</option><option value="all">全部未完成</option><option value="done">已完成</option></select></div><div id="taskList"></div></div>
+ <div class="card"><div class="row between"><h2>任務清單</h2><span class="muted small" id="taskCount"></span></div><p class="small muted">未指定日期的任務會留在任務池；指定日期後，只會加入該日的 To-do List。</p><div class="inline"><select id="statusFilter" onchange="renderTasks()"><option value="未完成">未完成</option><option value="全部">全部任務</option><option value="已完成">已完成</option></select></div><div id="taskList"></div></div>
 </section>
 <section id="schedule" class="page">
  <div class="card">
@@ -207,17 +225,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <div class="inline"><button class="secondary" onclick="moveRosterMonth(-1)">← 上月</button><input id="rosterMonth" type="month" onchange="renderRoster()"><button class="secondary" onclick="moveRosterMonth(1)">下月 →</button></div>
   <p class="muted small">點選日期，從班次選單選擇當日班別。空白代表尚未輸入，不會自動當作休息日。每個月份獨立保存。</p>
   <div class="roster-grid" id="rosterCalendar"></div>
-  <div class="roster-legend small muted">M：早更　T：中更　N：夜更　F：休息　(F)：待命　其他：特殊班</div>
+  <div class="roster-legend small muted">M：早更　T：中更　N：夜更　F／C：休息　(F)：待命　其他：特殊班</div>
  </div>
  <div class="card"><h3>班次時間設定</h3><div class="small muted">預設班次時間按原有設定套用。自訂班次可到「設定」→「班次管理」新增。</div></div>
 </section>
 <section id="settings" class="page">
- <div class="card"><h2>個人設定</h2><p class="muted small">資料只儲存在目前瀏覽器的本機空間。可在此管理班次及備份。</p><h3>班次管理</h3><p class="muted small">預設班別已按你的更表設定。可額外新增自訂班別。</p><div id="shiftTypeSettings"></div><div class="inline"><input id="newShiftCode" placeholder="班次代碼，例如 E"><input id="newShiftName" placeholder="班次名稱，例如 特早更"></div><div class="inline"><div><label>上班時間</label><input id="newShiftStart" type="time" value="07:00"></div><div><label>下班時間</label><input id="newShiftEnd" type="time" value="15:20"></div></div><div class="inline"><div><label>上班交通（分鐘）</label><input id="newShiftBefore" type="number" min="0" value="45"></div><div><label>下班交通（分鐘）</label><input id="newShiftAfter" type="number" min="0" value="60"></div></div><button onclick="addShiftType()">＋ 新增班次</button><hr><h3>班次睡眠計劃預設</h3><p class="muted small">設定各班次預計入睡及起床時間。更表選擇班次後會套用預設；每日仍可獨立修改。留空代表不預設。</p><div id="sleepTemplateSettings"></div><button class="secondary" onclick="saveSleepTemplates()">儲存睡眠預設</button><hr><h3>資料備份</h3><p class="muted small">定期匯出 JSON 備份；換手機或清除網站資料前，先匯出備份。</p><div class="inline"><button class="secondary" onclick="exportData()">匯出備份</button><button class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"><hr><button class="danger" onclick="resetData()">清除所有本機資料</button></div>
+ <div class="card"><h2>個人設定</h2><p class="muted small">資料只儲存在目前瀏覽器的本機空間。可在此管理班次及備份。</p><h3>班次管理</h3><p class="muted small">新增自訂班次後，會自動出現在每月更表選單。預設班次不會被刪除。</p><div id="shiftTypeSettings"></div><div class="inline"><input id="newShiftCode" placeholder="班次代碼，例如 E"><input id="newShiftName" placeholder="班次名稱，例如 特早更"></div><div class="inline"><div><label>上班時間</label><input id="newShiftStart" type="time" value="07:00"></div><div><label>下班時間</label><input id="newShiftEnd" type="time" value="15:20"></div></div><div class="inline"><div><label>上班交通（分鐘）</label><input id="newShiftBefore" type="number" min="0" value="45"></div><div><label>下班交通（分鐘）</label><input id="newShiftAfter" type="number" min="0" value="60"></div></div><button onclick="addShiftType()">＋ 新增班次</button><hr><h3>資料備份</h3><p class="muted small">定期匯出 JSON 備份；換手機或清除網站資料前，先匯出備份。</p><div class="inline"><button class="secondary" onclick="exportData()">匯出備份</button><button class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"><hr><button class="danger" onclick="resetData()">清除所有本機資料</button></div>
 </section>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="roster" onclick="go('roster')">▦<br>更表</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
 </nav>
-<div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>FM</option><option>T</option><option>N</option><option>F</option><option>(F)</option><option>C</option><option>M-t4</option><option>MC</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
+<div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>T</option><option>F</option><option>N</option><option>(F)</option><option>C</option><option>M-t4</option><option>M-t7</option><option>MC</option><option>10–18m</option><option>澳門門診</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
 <script src="app.js"></script>
 </body></html>
