@@ -166,10 +166,9 @@ function dropTimelineHTML(date){
   const visibleStart=(today&&!b.taskId)?Math.max(rawStart,nowM):rawStart,visibleEnd=Math.min(rawEnd,endHour*60);
   if(visibleEnd<=visibleStart)continue;
   const hour=Math.floor(visibleStart/60),offset=visibleStart%60,row=hour-baseHour+1;if(row<1||row>rowCount)continue;
-  const durationSpan=Math.max(1,Math.ceil((offset+(visibleEnd-visibleStart))/60)),title=esc(b.title||task?.name||'任務'),movable=!!b.taskId;
-  const span=b.fixed?1:durationSpan;
+  const span=Math.max(1,Math.ceil((offset+(visibleEnd-visibleStart))/60)),title=esc(b.title||task?.name||'任務'),movable=!!b.taskId;
   const eventOffset=(today&&!b.taskId&&hour===Math.floor(nowM/60))?Math.max(0,(visibleStart-nowM)/60*hourHeight):(offset/60*hourHeight);
-  const eventHeight=b.fixed?58:Math.max(32,((visibleEnd-visibleStart)/60*hourHeight)-6),priority=task?.priority||'should';
+  const eventHeight=Math.max(32,((visibleEnd-visibleStart)/60*hourHeight)-6),priority=task?.priority||'should';
   const card=`<div class="continuous-event ${movable?'movable-event priority-'+priority:''} ${b.fixed?'fixed-event':''}" style="grid-column:2;grid-row:${row}/span ${span};--event-offset:${eventOffset.toFixed(2)}px;--event-height:${eventHeight.toFixed(2)}px" data-event-block="${b.id}"><div class="drop-event-title">${title}</div><div class="drop-event-meta">${b.start}–${b.end} · ${dur} 分鐘${b.fixed?' · 固定／睡眠':''}</div>${movable?`<div class="event-actions"><button type="button" class="move-handle" data-move-block="${b.id}" aria-label="拖動調整 ${title} 時間">⠿ 移動</button><button type="button" class="unschedule-button" onclick="unscheduleTask('${b.id}','${date}')">取消安排</button></div>`:(!b.fixed?`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除</button></div>`:'')}</div>`;
   html+=card;
  }
