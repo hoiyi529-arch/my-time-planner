@@ -292,6 +292,23 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   min-width:0;
 }
 
+
+/* My Time 2.2 */
+#pendingCard,#timelineBoard{touch-action:pan-y}
+#timelineBoard{overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch}
+.drop-timeline{position:relative;touch-action:pan-y;min-height:0}
+.drop-slot{touch-action:pan-y;min-height:0}
+.continuous-event{overflow:hidden;min-height:22px;padding:4px 6px!important}
+.continuous-event .drop-event-title{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continuous-event .drop-event-meta{font-size:9px;line-height:1.1}
+.event-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.event-done{display:inline-flex;align-items:center;gap:3px;font-size:10px;white-space:nowrap}
+.event-done input{width:16px;height:16px;margin:0}
+.pending-task .pending-done-checkbox{display:none!important}
+.sleep-window-event{background:#e9e8e4!important;border:1px solid #d7d5ce!important;color:#69675f!important}
+.drag-handle,.move-handle{touch-action:none}
+@media(max-width:520px){#timelineBoard{max-height:calc(100dvh - 110px - env(safe-area-inset-bottom));overflow-y:auto}.planning-board{align-items:start}}
+
 </style>
 </head>
 <body>
@@ -361,16 +378,3 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 <div id="overdueDialog" class="overdue-backdrop" role="dialog" aria-modal="true" aria-labelledby="overdueTitle"><div class="overdue-dialog"><h2 id="overdueTitle">有未完成的過去日期任務</h2><p class="muted small">請逐項決定如何處理；不會自動改動日期。</p><div id="overdueTaskContent"></div></div></div><div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>T</option><option>F</option><option>N</option><option>(F)</option><option>C</option><option>M-t4</option><option>M-t7</option><option>MC</option><option>10–18m</option><option>澳門門診</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
 <script src="app.js"></script>
 </body></html>
-/* Final 2.0: five fixed tabs and natural-day planner */
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;justify-content:stretch;padding-left:5px;padding-right:5px;min-height:70px}
-nav button{max-width:none;width:100%;min-width:0;padding:7px 1px;font-size:11px;line-height:1.35;white-space:nowrap}
-nav button.active{border-radius:10px}
-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-#timelineBoard{max-height:calc(100dvh - 110px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#pendingCard{top:8px;max-height:calc(100dvh - 110px - env(safe-area-inset-bottom))}
-.sleep-window-event{background:#eeeae1!important;border:1px solid #dfd8ca!important;color:#746b5c!important}
-.sleep-window-event .drop-event-title{color:#746b5c}
-.daily-tasks-card .daily-priority-heading{font-size:11px;margin-top:9px}
-.daily-tasks-card .daily-task-row{padding:7px 8px;min-height:38px}
-.daily-tasks-card .daily-task-main strong{font-size:12px}
-@media(max-width:520px){.planning-board{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:5px}.planning-board>.card{padding:8px 5px}.planning-board .pending-task{gap:4px;padding:6px 4px}.planning-board .pending-task strong{font-size:11px}.planning-board .drag-handle{padding:4px;font-size:9px}}
