@@ -234,81 +234,6 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .overdue-dialog h2{margin-bottom:6px}.overdue-task-name{font-weight:750;margin:12px 0 4px;overflow-wrap:anywhere}
 .overdue-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.overdue-actions button{font-size:13px;padding:10px 8px}
 
-
-/* My Time 2.1: fixed periods are compact markers, not full-height panels. */
-.continuous-event.fixed-event,
-.continuous-event.sleep-window-event{
-  height:34px !important;
-  min-height:30px !important;
-  padding:5px 6px !important;
-  border-radius:8px;
-  overflow:hidden;
-  align-self:start;
-  pointer-events:none;
-}
-.continuous-event.fixed-event .drop-event-title,
-.continuous-event.sleep-window-event .drop-event-title{
-  font-size:10px;
-  line-height:1.15;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.continuous-event.fixed-event .drop-event-meta,
-.continuous-event.sleep-window-event .drop-event-meta{
-  font-size:9px;
-  line-height:1.1;
-  margin-top:2px;
-  white-space:nowrap;
-}
-#timelineBoard{
-  overflow-y:auto !important;
-  overflow-x:hidden;
-  touch-action:pan-y;
-  overscroll-behavior-y:contain;
-  -webkit-overflow-scrolling:touch;
-  min-height:0;
-}
-#timelineBoard .continuous-timeline,
-#timelineBoard .drop-slot,
-#timelineBoard .drop-target{
-  touch-action:pan-y;
-}
-.pending-done-checkbox{
-  width:19px !important;
-  height:19px !important;
-  flex:0 0 19px !important;
-  margin:0 3px 0 0;
-  accent-color:#8b9b80;
-  cursor:pointer;
-}
-.planning-board .pending-task{
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-.planning-board .pending-task .pending-main{
-  flex:1;
-  min-width:0;
-}
-
-
-/* My Time 2.2 */
-#pendingCard,#timelineBoard{touch-action:pan-y}
-#timelineBoard{overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch}
-.drop-timeline{position:relative;touch-action:pan-y;min-height:0}
-.drop-slot{touch-action:pan-y;min-height:0}
-.continuous-event{overflow:hidden;min-height:22px;padding:4px 6px!important}
-.continuous-event .drop-event-title{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.continuous-event .drop-event-meta{font-size:9px;line-height:1.1}
-.event-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.event-done{display:inline-flex;align-items:center;gap:3px;font-size:10px;white-space:nowrap}
-.event-done input{width:16px;height:16px;margin:0}
-.pending-task .pending-done-checkbox{display:none!important}
-.sleep-window-event{background:#e9e8e4!important;border:1px solid #d7d5ce!important;color:#69675f!important}
-.drag-handle,.move-handle{touch-action:none}
-@media(max-width:520px){#timelineBoard{max-height:calc(100dvh - 110px - env(safe-area-inset-bottom));overflow-y:auto}.planning-board{align-items:start}}
-
 </style>
 </head>
 <body>
@@ -323,6 +248,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
     <h2 id="todayTitle"><span class="date-value">—</span><span class="date-weekday"></span></h2>
     <button class="secondary date-arrow" id="nextDayBtn" aria-label="後一天" onclick="moveHomeDay(1)">›</button>
    </div>
+   <div class="arrange-row"><button class="secondary arrange-time-btn" onclick="openDate(currentDate)">安排時間</button></div>
    <button class="secondary today-return" id="homeTodayBtn" onclick="homeToday()" hidden>回到今天</button>
   </div>
   <div class="shift-line" style="margin-top:12px"><strong id="todayShift" class="shift-readonly">尚未設定</strong><span class="muted small">今日班次</span></div>
@@ -348,14 +274,14 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 </section>
 <section id="schedule" class="page">
  <div class="card">
-  <div class="row between"><h2>時間軸</h2><input id="scheduleDate" type="date" style="width:150px" onchange="changeDate()"></div>
+  <div class="row between"><h2>每日時間規劃</h2><input id="scheduleDate" type="date" style="width:150px" onchange="changeDate()"></div>
   <div class="row between"><div><label>當日班次（來自每月更表）</label><strong id="scheduleShift" class="shift-readonly">尚未設定</strong></div><button class="secondary" onclick="addBlock()">＋ 加入固定時段</button></div>
  </div>
  <div class="planning-board">
   <div class="card" id="pendingCard"><div class="row between" style="align-items:flex-start;gap:4px"><div><h2 style="margin-bottom:3px">To-do</h2><span class="muted small" id="pendingCount">0 項</span></div><button class="secondary" id="pendingToggle" onclick="togglePending()" style="font-size:10px;padding:5px 7px">收合</button></div><p class="drop-help">按住任務拖到右側時間格。</p><div id="pendingContent"></div></div>
   <div class="card" id="timelineBoard"><div class="row between" style="align-items:flex-start;gap:4px"><h2>時間軸</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
  </div>
- <div class="card" id="sleepCard"><h2>今日計劃時間範圍</h2><p class="muted small">預計起床時間是今日計劃起點；預計睡覺時間是今日計劃終點。此設定會同步影響可用時間及時間軸。</p><div class="sleep-plan-grid"><div><label for="plannedWakeTime">今日起床時間（開始計劃）</label><input id="plannedWakeTime" type="time"></div><div><label for="plannedBedTime">今晚預計睡覺時間（結束計劃）</label><input id="plannedBedTime" type="time"></div></div><button class="secondary" onclick="saveDailyTimeWindow()">儲存今日時間範圍</button><p class="small muted" id="sleepWindowHint">已起床：填寫今日今早的起床時間；明早的起床時間請切換到明天日期再設定。今晚睡覺時間則填寫今晚預計入睡時間。</p></div>
+ <div class="card" id="sleepCard"><h2>今日計劃時間範圍</h2><p class="muted small">設定預計起床及睡覺時間，用來界定今日可以安排 To-do 的時間。不記錄實際睡眠。</p><div class="sleep-plan-grid"><div><label for="plannedWakeTime">預計起床時間（開始計劃）</label><input id="plannedWakeTime" type="time"></div><div><label for="plannedBedTime">預計睡覺時間（結束計劃）</label><input id="plannedBedTime" type="time"></div></div><button class="secondary" onclick="saveDailyTimeWindow()">儲存今日時間範圍</button><p class="small muted" id="sleepWindowHint">例如 10:00 起床、翌日 01:00 睡覺，今日計劃範圍為 15 小時。</p></div>
  <div class="card"><h2>固定時段</h2><div id="shiftInfo"></div></div>
 </section>
 <section id="roster" class="page">
@@ -372,8 +298,8 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  <div class="card"><h2>個人設定</h2><p class="muted small">資料只儲存在目前瀏覽器的本機空間。可在此管理班次及備份。</p><h3>班次管理</h3><p class="muted small">新增自訂班次後，會自動出現在每月更表選單。預設班次不會被刪除。</p><div id="shiftTypeSettings"></div><div class="inline"><input id="newShiftCode" placeholder="班次代碼，例如 E"><input id="newShiftName" placeholder="班次名稱，例如 特早更"></div><div class="inline"><div><label>上班時間</label><input id="newShiftStart" type="time" value="07:00"></div><div><label>下班時間</label><input id="newShiftEnd" type="time" value="15:20"></div></div><div class="inline"><div><label>上班交通（分鐘）</label><input id="newShiftBefore" type="number" min="0" value="45"></div><div><label>下班交通（分鐘）</label><input id="newShiftAfter" type="number" min="0" value="60"></div></div><button onclick="addShiftType()">＋ 新增班次</button><hr><h3>資料備份</h3><p class="muted small">定期匯出 JSON 備份；換手機或清除網站資料前，先匯出備份。</p><div class="inline"><button class="secondary" onclick="exportData()">匯出備份</button><button class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"><hr><button class="danger" onclick="resetData()">清除所有本機資料</button></div>
 </section>
 </main>
-<nav aria-label="主要導覽">
-<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="schedule" onclick="go('schedule')">◷<br>時間軸</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="roster" onclick="go('roster')">▦<br>更表</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
+<nav>
+<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="roster" onclick="go('roster')">▦<br>更表</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
 </nav>
 <div id="overdueDialog" class="overdue-backdrop" role="dialog" aria-modal="true" aria-labelledby="overdueTitle"><div class="overdue-dialog"><h2 id="overdueTitle">有未完成的過去日期任務</h2><p class="muted small">請逐項決定如何處理；不會自動改動日期。</p><div id="overdueTaskContent"></div></div></div><div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>T</option><option>F</option><option>N</option><option>(F)</option><option>C</option><option>M-t4</option><option>M-t7</option><option>MC</option><option>10–18m</option><option>澳門門診</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
 <script src="app.js"></script>

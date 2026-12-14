@@ -97,8 +97,8 @@ function calculateDayTimeStats(date,blocks){
  const wake=d.planWakeTime||(d.plannedSleepEnd?d.plannedSleepEnd.slice(11,16):'00:00');
  const bed=d.planBedTime||(d.plannedSleepStart?d.plannedSleepStart.slice(11,16):'23:59');
  let windowStart=minutes(wake),windowEnd=minutes(bed);if(windowEnd<=windowStart)windowEnd+=1440;
- // 今日只計算現在起仍可安排的時間；其他日期按完整計劃窗口計算。
- if(date===today){const nowMinute=now.getHours()*60+now.getMinutes();windowStart=Math.max(windowStart,nowMinute);}
+ // Today starts no earlier than the current time; future dates use the full wake-to-bed window.
+ if(date===today)windowStart=Math.max(windowStart,now.getHours()*60+now.getMinutes());
  const windowMinutes=Math.max(0,windowEnd-windowStart);
  const interval=b=>{let a=minutes(b.start),z=minutes(b.end);if(windowEnd>1440&&a<windowStart){a+=1440;z+=1440}return {start:Math.max(windowStart,a),end:Math.min(windowEnd,z)}};
  const fixedIntervals=blocks.filter(b=>!b.taskId).map(interval).filter(x=>x.end>x.start).sort((a,b)=>a.start-b.start);
@@ -168,11 +168,9 @@ function moveTask(id){
 }
 function taskFitsPlanWindow(date,start,end){
  const d=db.days[date]||{},wake=d.planWakeTime||(d.plannedSleepEnd?d.plannedSleepEnd.slice(11,16):'00:00'),bed=d.planBedTime||(d.plannedSleepStart?d.plannedSleepStart.slice(11,16):'23:59');
- const ws=minutes(wake),a=minutes(start),z=minutes(end),bedM=minutes(bed);
- // A selected calendar date is planned only from its wake time to 24:00.
- // A bedtime earlier than wake belongs to the following calendar date, not the beginning of this date's axis.
- const endOfSelectedDay=bedM<=ws?1440:bedM;
- return a>=ws&&z>a&&z<=endOfSelectedDay&&z<=1440;
+ const ws=minutes(wake);let we=minutes(bed);if(we<=ws)we+=1440;
+ let a=minutes(start),z=minutes(end);if(z<=a)z+=1440;if(we>1440&&a<ws){a+=1440;z+=1440}
+ return a>=ws&&z<=we;
 }
 function overlap(date,start,end,ignore){
  const d=db.days[date]||{},wake=d.planWakeTime||(d.plannedSleepEnd?d.plannedSleepEnd.slice(11,16):'00:00'),bed=d.planBedTime||(d.plannedSleepStart?d.plannedSleepStart.slice(11,16):'23:59');
@@ -186,34 +184,45 @@ function addBlock(){let title=prompt('時段名稱（例如：午餐／休息）
 function changeDate(){currentDate=clampSelectableDate($('scheduleDate').value||localDate(new Date()));updateDatePickerBounds();day();renderSchedule();renderHome()}
 function saveDayShift(){toast('請到「更表」頁面修改班次');}
 function timelineHTML(date,compact=false){let blocks=allBlocks(date);if(!blocks.length)return '<div class="empty">尚未設定時段。</div>';return `<div class="timeline">${blocks.map(b=>`<div class="event ${b.fixed?'fixed':'taskevent'}"><div class="time">${b.start} – ${b.end} · ${duration(b)} 分鐘</div><strong>${esc(b.title||taskById(b.taskId)?.name||'任務')}</strong>${b.fixed?'<span class="small muted">固定班次／交通</span>':`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改時間</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除時段</button></div>`}</div>`).join('')}</div>`}
-function renderSchedule(){let d=day();$('scheduleDate').value=currentDate;renderSleep();$('scheduleShift').textContent=d.shift?`${d.shift} 更`:'尚未設定';$('scheduleSummary').textContent=`${d.blocks.filter(b=>!b.taskId||!taskById(b.taskId)?.done).length} 個已排時段`; renderPending();$('scheduleContent').innerHTML=dropTimelineHTML(currentDate);bindDragHandles();$('shiftInfo').innerHTML=(shiftBlocks(currentDate)||[]).map(x=>`<div class="row between small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(x.title)}</span><b>${x.start}–${x.end}</b></div>`).join('')||'<div class="empty">沒有預設固定時段。</div>'}
+function renderSchedule(){let d=day();$('scheduleDate').value=currentDate;renderSleep();$('scheduleShift').textContent=d.shift?`${d.shift} 更`:'尚未設定';$('scheduleSummary').textContent=`${d.blocks.length} 個已排時段`;renderPending();$('scheduleContent').innerHTML=dropTimelineHTML(currentDate);bindDragHandles();$('shiftInfo').innerHTML=(shiftBlocks(currentDate)||[]).map(x=>`<div class="row between small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(x.title)}</span><b>${x.start}–${x.end}</b></div>`).join('')||'<div class="empty">沒有預設固定時段。</div>'}
 function pendingTasks(){return db.tasks.filter(t=>!t.done&&!t.date&&t.plannedDate===currentDate).sort((a,b)=>priorityRank(a)-priorityRank(b)||(a.created||0)-(b.created||0))}
 function renderPending(){let arr=pendingTasks();$('pendingCount').textContent=`${arr.length} 項未安排`;$('pendingToggle').textContent=pendingCollapsed?'展開':'收合';$('pendingContent').classList.toggle('pending-collapsed',pendingCollapsed);const labels={must:'Must',should:'Should',could:'Could'};$('pendingContent').innerHTML=arr.length?['must','should','could'].map(pr=>{let group=arr.filter(t=>(t.priority||'should')===pr);if(!group.length)return '';return `<div class="pending-priority-group"><div class="pending-priority-label">${labels[pr]}</div>${group.map(t=>`<div class="pending-task priority-${pr}" data-pending-id="${t.id}"><div class="pending-main"><strong>${esc(t.name)}</strong><div class="meta">${Number(t.duration)>0?t.duration+' 分鐘':'未估算時間'}</div></div>${Number(t.duration)>0?`<button class="drag-handle" type="button" data-drag-task="${t.id}" aria-label="拖曳 ${esc(t.name)}">⠿</button>`:`<span class="small muted">未估時</span>`}</div>`).join('')}</div>`}).join(''):'<div class="empty">目前沒有待安排任務。</div>';bindDragHandles()}
 function togglePending(){pendingCollapsed=!pendingCollapsed;renderPending()}
 function dropTimelineHTML(date){
- const blocks=allBlocks(date),d=db.days[date]||{};
+ const blocks=allBlocks(date),today=date===localDate(new Date()),now=new Date(),nowM=now.getHours()*60+now.getMinutes(),d=db.days[date]||{};
  const wake=d.planWakeTime||(d.plannedSleepEnd?d.plannedSleepEnd.slice(11,16):'00:00');
  const bed=d.planBedTime||(d.plannedSleepStart?d.plannedSleepStart.slice(11,16):'23:59');
- const wakeM=minutes(wake),bedM=minutes(bed),today=localDate(new Date());
- let startM=wakeM;
- if(date===today){const now=new Date(),nowM=now.getHours()*60+now.getMinutes();startM=Math.max(wakeM,Math.ceil(nowM/15)*15);}
- const endM=bedM<=wakeM?1440:bedM;
- const hourHeight=54,firstHour=Math.floor(startM/60),lastHour=Math.ceil(endM/60),slots=[];
- for(let h=firstHour;h<lastHour;h++){const a=Math.max(startM,h*60),z=Math.min(endM,(h+1)*60);if(z>a)slots.push({hour:h,start:a,end:z});}
- let html='<div class="available-heading">今日時間軸</div><p class="available-note">只顯示現在起至今日計劃結束的可安排時間；已過去的時間不再顯示。</p>';
- html+=`<div class="drop-timeline continuous-timeline natural-day-timeline" style="--hour-height:${hourHeight}px;grid-template-rows:repeat(${slots.length},${hourHeight}px) ${bedM<1440&&bedM>wakeM?'36px':''};">`;
- slots.forEach((slot,i)=>{html+=`<div class="drop-slot" data-hour="${slot.hour}" data-slot-start="${slot.start}" data-slot-end="${slot.end}" data-time="${hm(slot.start)}" style="grid-row:${i+1};grid-column:1/-1;height:100%"><div class="drop-time">${hm(slot.start)}</div><div class="drop-target">＋ 拖到這格</div></div>`;});
+ let windowStart=minutes(wake),windowEnd=minutes(bed);if(windowEnd<=windowStart)windowEnd+=1440;
+ if(today)windowStart=Math.max(windowStart,nowM);
+ const expanded=expandedTimelineDates.has(date);if(expanded)windowEnd=windowStart+1440;
+ if(windowEnd<=windowStart)return '<div class="empty">今日計劃時間已結束。可調整預計睡覺時間，或查看其他日期。</div>';
+ const hourHeight=82,baseHour=Math.floor(windowStart/60),endHour=Math.ceil(windowEnd/60),rowCount=Math.max(1,endHour-baseHour);
+ const firstHeight=Math.max(18,Math.round((Math.min(windowEnd,(baseHour+1)*60)-windowStart)/60*hourHeight));
+ const rowHeights=[];for(let h=baseHour;h<endHour;h++){let a=Math.max(windowStart,h*60),b=Math.min(windowEnd,(h+1)*60);rowHeights.push(Math.max(18,Math.round((b-a)/60*hourHeight)))}
+ const mapInterval=b=>{let a=minutes(b.start),z=minutes(b.end);if(windowEnd>1440&&a<windowStart){a+=1440;z+=1440}return {start:a,end:z}};
+ let html='<div class="available-heading">計劃時間軸</div><p class="available-note">由預計起床時間開始，到預計睡覺時間結束；任務可按 15 分鐘移動。</p>';
+ const pastFixed=blocks.filter(b=>!b.taskId&&today&&minutes(b.end)<=nowM&&minutes(b.start)<nowM),doneBlocks=blocks.filter(b=>b.taskId&&taskById(b.taskId)?.done);
+ if(pastFixed.length||doneBlocks.length){html+='<div class="elapsed-summary"><span>已過時段／完成紀錄</span>';html+=pastFixed.map(b=>`<span>${esc(b.title||'固定時段')} ${b.start}–${b.end}</span>`).join('');html+=doneBlocks.map(b=>`<span>✓ ${esc(b.title||taskById(b.taskId)?.name||'任務')}（原定 ${b.start}–${b.end}）已完成</span>`).join('');html+='</div>'}
+ html+=`<div class="drop-timeline continuous-timeline" style="--hour-height:${hourHeight}px;--first-height:${firstHeight}px;--row-count:${rowCount};grid-template-rows:${rowHeights.map(h=>h+'px').join(' ')}">`;
+ for(let h=baseHour;h<endHour;h++){
+  const slotStart=Math.max(windowStart,h*60),slotEnd=Math.min(windowEnd,(h+1)*60),row=h-baseHour+1,label=hm(slotStart%1440);
+  html+=`<div class="drop-slot" data-hour="${h}" data-slot-start="${slotStart}" data-slot-end="${slotEnd}" data-time="${label}" style="grid-row:${row};grid-column:1/-1;height:100%"><div class="drop-time">${label}</div><div class="drop-target">＋ 拖到這格</div></div>`;
+ }
  for(const b of blocks){
   const task=b.taskId?taskById(b.taskId):null;if(task?.done)continue;
-  const a=Math.max(startM,minutes(b.start)),z=Math.min(endM,minutes(b.end));if(z<=a)continue;
-  const first=Math.floor(a/60),last=Math.floor((z-1)/60),rowStart=first-firstHour+1,span=last-first+1;
-  const offset=(a-first*60)/60*hourHeight,height=Math.max(22,Math.min(48,(z-a)/60*hourHeight-4));
+  const raw=mapInterval(b),visibleStart=Math.max(raw.start,windowStart),visibleEnd=Math.min(raw.end,windowEnd);if(visibleEnd<=visibleStart)continue;
+  if(today&&!b.taskId&&raw.end<=nowM)continue;
+  const startHour=Math.floor(visibleStart/60),endHourForEvent=Math.floor((visibleEnd-1)/60),row=startHour-baseHour+1,span=endHourForEvent-startHour+1;if(row<1||row>rowCount)continue;
+  const rowStart=Math.max(windowStart,startHour*60),eventOffset=Math.max(0,(visibleStart-rowStart)/60*hourHeight),eventHeight=Math.max(26,(visibleEnd-visibleStart)/60*hourHeight-6),dur=visibleEnd-visibleStart;
   const title=esc(b.title||task?.name||'任務'),movable=!!b.taskId,priority=task?.priority||'should';
-  html+=`<div class="continuous-event ${movable?'movable-event priority-'+priority:''} ${b.fixed?'fixed-event':''}" style="grid-column:2;grid-row:${rowStart}/span ${span};--event-offset:${offset.toFixed(2)}px;--event-height:${height.toFixed(2)}px" data-event-block="${b.id}"><div class="drop-event-title">${title}</div><div class="drop-event-meta">${b.start}–${b.end}${b.fixed?' · 固定':''}</div>${movable?`<div class="event-actions"><label class="event-done"><input type="checkbox" aria-label="完成 ${title}" onchange="toggleDone('${b.taskId}',this.checked)"> 完成</label><button type="button" class="move-handle" data-move-block="${b.id}" aria-label="拖動調整 ${title} 時間">⠿ 移動</button><button type="button" class="unschedule-button" onclick="unscheduleTask('${b.id}','${date}')">取消安排</button></div>`:(!b.fixed?`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除</button></div>`:'')}</div>`;
+  const card=`<div class="continuous-event ${movable?'movable-event priority-'+priority:''} ${b.fixed?'fixed-event':''}" style="grid-column:2;grid-row:${row}/span ${span};--event-offset:${eventOffset.toFixed(2)}px;--event-height:${eventHeight.toFixed(2)}px" data-event-block="${b.id}"><div class="drop-event-title">${title}</div><div class="drop-event-meta">${b.start}–${b.end} · ${duration(b)} 分鐘${b.fixed?' · 固定時段':''}</div>${movable?`<div class="event-actions"><button type="button" class="move-handle" data-move-block="${b.id}" aria-label="拖動調整 ${title} 時間">⠿ 移動</button><button type="button" class="unschedule-button" onclick="unscheduleTask('${b.id}','${date}')">取消安排</button></div>`:(!b.fixed?`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除</button></div>`:'')}</div>`;
+  html+=card;
  }
- if(bedM<1440&&bedM>wakeM){html+=`<div class="continuous-event fixed-event sleep-window-event" style="grid-column:2;grid-row:${slots.length+1};height:32px;--event-height:32px"><div class="drop-event-title">睡眠／今日計劃結束後</div><div class="drop-event-meta">${bed}–24:00</div></div>`;}
- html+='</div><div class="small muted" style="margin-top:8px">24:00｜當日結束</div>';return html;
+ html+='</div>';
+ html+=`<button type="button" class="secondary timeline-expand" onclick="toggleTimelineAll('${date}')">${expanded?'收起完整時間軸':'查看完整 24 小時'}</button>`;
+ return html;
 }
+
 function toggleTimelineAll(date){if(expandedTimelineDates.has(date))expandedTimelineDates.delete(date);else expandedTimelineDates.add(date);if(date===currentDate){renderHome();if($('schedule')?.classList.contains('active'))renderSchedule()}}
 
 function bindDragHandles(){
@@ -225,9 +234,9 @@ function startBlockDrag(e){if(e.button!==undefined&&e.button!==0)return;let bloc
 function beginTimelineDrag(e,state){e.preventDefault();activeDrag={...state,pointerId:e.pointerId,started:true};activeDrag.el?.classList.add('is-dragging');let ghost=document.createElement('div');ghost.className='drag-ghost';ghost.id='dragGhost';ghost.textContent=`${state.label} · ${state.duration} 分鐘`;document.body.appendChild(ghost);moveTaskGhost(e.clientX,e.clientY);document.addEventListener('pointermove',moveTaskDrag);document.addEventListener('pointerup',endTaskDrag,{once:true});document.addEventListener('pointercancel',cancelTaskDrag,{once:true})}
 function moveTaskGhost(x,y){let g=$('dragGhost');if(g){g.style.left=x+'px';g.style.top=y+'px'}}
 function moveTaskDrag(e){if(!activeDrag||e.pointerId!==activeDrag.pointerId)return;e.preventDefault();moveTaskGhost(e.clientX,e.clientY);if(e.clientY>window.innerHeight-76)window.scrollBy(0,18);else if(e.clientY<64)window.scrollBy(0,-18);document.querySelectorAll('.drop-slot.drop-hover').forEach(x=>x.classList.remove('drop-hover'));let target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.drop-slot');if(target)target.classList.add('drop-hover')}
-function endTaskDrag(e){if(!activeDrag)return;let state=activeDrag,target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.drop-slot');let left=document.elementFromPoint(e.clientX,e.clientY)?.closest('#pendingCard, #pendingContent, .pending-card');let start=target?dropTimeFromPointer(target,e.clientY):null;cleanupTaskDrag();if(left&&state.kind==='move'){unscheduleTask(state.blockId);return}if(!target||!start){toast('請把任務放到右邊時間軸，或把已安排任務拖回左邊取消安排');return}if(state.kind==='move')moveScheduledTask(state.blockId,start);else scheduleTaskAt(state.id,start)}
+function endTaskDrag(e){if(!activeDrag)return;let state=activeDrag,target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.drop-slot');let left=document.elementFromPoint(e.clientX,e.clientY)?.closest('#homePendingContent');let start=target?dropTimeFromPointer(target,e.clientY):null;cleanupTaskDrag();if(left&&state.kind==='move'){unscheduleTask(state.blockId);return}if(!target||!start){toast('請把任務放到右邊時間軸，或把已安排任務拖回左邊取消安排');return}if(state.kind==='move')moveScheduledTask(state.blockId,start);else scheduleTaskAt(state.id,start)}
 function dateIsToday(date){return date===localDate(new Date())}
-function dropTimeFromPointer(slot,clientY){let hour=Number(slot.dataset.hour);if(!Number.isFinite(hour))return slot.dataset.time||null;let r=slot.getBoundingClientRect(),fraction=Math.max(0,Math.min(.999,(clientY-r.top)/Math.max(1,r.height)));let slotStart=Number(slot.dataset.slotStart||hour*60),slotEnd=Number(slot.dataset.slotEnd||((hour+1)*60)),available=Math.max(1,slotEnd-slotStart),offset=Math.floor(fraction*available/15)*15,mins=Math.min(1439,slotStart+offset);return hm(mins)}
+function dropTimeFromPointer(slot,clientY){let hour=Number(slot.dataset.hour);if(!Number.isFinite(hour))return slot.dataset.time||null;let r=slot.getBoundingClientRect(),fraction=Math.max(0,Math.min(.999,(clientY-r.top)/Math.max(1,r.height)));let slotStart=Number(slot.dataset.slotStart||hour*60),slotEnd=Number(slot.dataset.slotEnd||((hour+1)*60)),available=Math.max(1,slotEnd-slotStart),offset=Math.floor(fraction*available/15)*15,mins=slotStart+offset;if(dateIsToday(currentDate)){let now=new Date(),floor=Math.ceil((now.getHours()*60+now.getMinutes())/15)*15;mins=Math.max(mins,floor)}return hm(((mins%1440)+1440)%1440)}
 function moveScheduledTask(blockId,start){let b=(db.days[currentDate]?.blocks||[]).find(x=>x.id===blockId);if(!b)return;let end=endHm(minutes(start)+duration(b));if(minutes(start)+duration(b)>1440||!taskFitsPlanWindow(currentDate,start,end)||overlap(currentDate,start,end,blockId)){toast('新位置與其他時段重疊，原安排保持不變');return}b.start=start;b.end=end;save();renderSchedule();renderHome();toast(`已移動至 ${b.start}`)}
 
 function unscheduleTask(blockId,date=currentDate){let d=db.days[date];if(!d)return;let b=d.blocks.find(x=>x.id===blockId);if(!b)return;d.blocks=d.blocks.filter(x=>x.id!==blockId);let t=taskById(b.taskId);if(t){t.date=null;t.plannedDate=date}save();renderSchedule();renderTasks();renderHome();toast('已取消時間安排，任務已返回左邊 To-do List')}
