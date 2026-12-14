@@ -1,26 +1,32 @@
-# My Time 2.0
+# My Time 2.0 — 測試版
 
-My Time 2.0 is a local-only daily planner PWA.
+這是以 v1.15 本機資料結構為基礎的 2.0 重整版本。GitHub Pages 可直接由此資料夾根目錄部署。
 
-## Files
-- index.html
-- app.js
-- sw.js
-- manifest.webmanifest
-- icon.svg
+## 檔案
+- `index.html`：介面及樣式
+- `app.js`：任務、更表、時間規劃及本機資料處理
+- `sw.js`：PWA Service Worker（2.0.3 快取版本）
+- `manifest.webmanifest`、`icon.svg`：PWA 設定及圖示
 
-## Data safety
-The app continues to use the existing `mytime_v1` localStorage key. On first launch it keeps a one-time raw backup in `mytime_v2_migration_backup`. Do not clear Chrome site data. Export a JSON backup before replacing the deployed files.
+## 2.0 主要設計
+- Daily 日期及星期獨立一行；安排時間按鈕移到下一行。
+- 班次代碼在左，今日班次文字在右。
+- Daily To-do 依 Must / Should / Could 分組，任務列簡化。
+- 時間規劃頁採左右分欄：左側 To-do 可獨立捲動並保持可見；右側時間軸獨立捲動。
+- 時間軸按預計起床至預計睡覺時間顯示；可跨午夜，例如 10:00 至翌日 01:00。
+- 任務時段不可重疊；完成任務會釋放原時段，不會自動推移其他任務。
+- 預計任務時間可留空；未估算時間的任務不可拖入時間軸。
+- 睡眠只用作計劃時間邊界，不記錄實際睡眠或小睡。
+- 底部四個導覽項目固定顯示。
+- 過去日期未完成任務會逐項詢問：移到今天、移到明天、保留原日期或刪除。
+- 已完成任務保留 7 日；完成日計為第 1 日。已完成任務可在保留期內還原或手動刪除。
+- FM 更表資料遷移為 M；FM 不再出現在班次選單。保留既有資料欄位及 `mytime_v1` 儲存鍵。
 
-## Main 2.0 changes
-- Daily date and weekday have their own row; the Arrange Time button is on the next row.
-- Shift badge is shown immediately beside the Today Shift label.
-- Duplicate Arrange Time card removed from Daily.
-- Daily To-do is compact and grouped Must / Should / Could.
-- Schedule page uses a sticky left To-do panel and independently scrollable timeline.
-- Sleep is a planning window only: planned wake time starts the day and planned bedtime ends it. Actual sleep logs are not displayed or used. Existing actual sleep data is preserved in local storage.
-- Fixed bottom navigation remains visible across pages and accounts for mobile safe-area inset.
-- Automatic task reflow removed; overlapping placements are rejected.
+## 更新前注意
+1. 先在舊版「設定」匯出 JSON 備份。
+2. 不要清除 Chrome 網站資料，也不要刪除舊版本機資料。
+3. 建議先在測試副本驗證，再更新正式 GitHub Pages。
+4. 首次載入會在 `mytime_v2_migration_backup` 保存遷移前的 `mytime_v1` 原始資料（只建立一次）。
 
-## Deploy
-Upload the extracted files to the root of the GitHub Pages repository. Keep the existing local browser data; do not clear site data.
+## 測試限制
+此 ZIP 已進行 JavaScript 語法檢查、HTML 結構檢查，以及 Node 模擬環境下的主要時間計算／時間軸輸出測試。尚未完成真實瀏覽器及 Samsung Android 實機測試；拖曳手勢、PWA 安裝、Sticky 實際手感及舊資料遷移仍需實機驗證。
