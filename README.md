@@ -1,6 +1,6 @@
-# My Time 2.2
+# My Time 2.0
 
-My Time 2.2 is a local-only daily planner PWA.
+My Time 2.0 is a local-only daily planner PWA.
 
 ## Files
 - index.html
@@ -24,6 +24,3 @@ The app continues to use the existing `mytime_v1` localStorage key. On first lau
 
 ## Deploy
 Upload the extracted files to the root of the GitHub Pages repository. Keep the existing local browser data; do not clear site data.
-
-## 2.2 change
-- Fixed schedule blocks use a compact 58px visual height and a single timeline row; their displayed start/end times and duration remain unchanged. Task blocks retain duration-proportional height.
