@@ -201,6 +201,39 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .compressed-boundary-label{font-size:9px;color:var(--ink);font-weight:700}
 .compressed-timeline .drop-slot.drop-hover .drop-target{outline:2px solid var(--green);outline-offset:-2px;background:#e6eee3}
 
+
+/* My Time 2.4 correction: compressed drop slots must obey their mapped height */
+.home-planning-board .compressed-timeline .compressed-slot,
+.planning-board .compressed-timeline .compressed-slot,
+.compressed-timeline .compressed-slot{
+  position:absolute;
+  min-height:0 !important;
+  height:var(--slot-height,auto);
+  box-sizing:border-box;
+}
+.home-planning-board .compressed-timeline .drop-target,
+.planning-board .compressed-timeline .drop-target,
+.compressed-timeline .drop-target{
+  min-height:0 !important;
+  height:calc(100% - 4px) !important;
+  margin:2px 0 !important;
+  padding:2px 3px !important;
+  box-sizing:border-box;
+}
+.compressed-timeline .compressed-hour-label{
+  position:absolute;
+  left:0;
+  width:38px;
+  transform:translateY(-6px);
+  z-index:4;
+  pointer-events:none;
+}
+.compressed-timeline .continuous-event{
+  position:absolute !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+}
+
 </style>
 </head>
 <body>

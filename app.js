@@ -184,10 +184,13 @@ function dropTimelineHTML(date){
  for(let i=0;i<points.length-1;i++){
   const a=points[i],b=points[i+1];if(b<=a)continue;
   const mid=(a+b)/2;if(inCompressed(mid))continue;
-  const top=yAt(a),height=Math.max(12,yAt(b)-top),label=(today&&a===rangeStart)?hm(rangeStart):hm(a);
-  html+=`<div class="compressed-slot drop-slot" data-hour="${Math.floor(a/60)}" data-slot-start="${a}" data-slot-end="${b}" style="top:${top.toFixed(2)}px;height:${height.toFixed(2)}px"><span class="drop-time">${label}</span><span class="drop-target">＋</span></div>`;
+  const top=yAt(a),height=Math.max(12,yAt(b)-top);
+  html+=`<div class="compressed-slot drop-slot" data-hour="${Math.floor(a/60)}" data-slot-start="${a}" data-slot-end="${b}" style="top:${top.toFixed(2)}px;height:${height.toFixed(2)}px"><span class="drop-target">＋</span></div>`;
  }
- // Hour labels are omitted inside compressed spans. Keep the hour at the start and the first hour marker after the end.
+ // Hour labels are omitted inside compressed spans; each visible time is rendered once.
+ if(rangeStart%60!==0&&!inCompressed(rangeStart)){
+  html+=`<div class="compressed-hour-label" style="top:${yAt(rangeStart).toFixed(2)}px">${hm(rangeStart)}</div>`;
+ }
  for(let m=Math.ceil(rangeStart/60)*60;m<rangeEnd;m+=60){
   if(inCompressed(m)||merged.some(c=>m===c.start||m===c.end))continue;
   const top=yAt(m);
