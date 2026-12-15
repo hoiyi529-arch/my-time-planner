@@ -234,6 +234,13 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   box-sizing:border-box !important;
 }
 
+
+/* My Time 2.4 Fix 2: visible edge-hour labels and full-card task dragging */
+.compressed-hour-label{z-index:4;left:0;width:38px;transform:translateY(-6px);font-size:10px;line-height:12px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+.compressed-timeline .continuous-event.movable-event{pointer-events:auto;touch-action:none;cursor:grab}
+.compressed-timeline .continuous-event.movable-event:active{cursor:grabbing}
+.compressed-timeline .continuous-event.movable-event .move-handle{pointer-events:auto;min-height:30px;min-width:34px}
+
 </style>
 </head>
 <body>

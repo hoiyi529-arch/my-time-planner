@@ -191,8 +191,18 @@ function dropTimelineHTML(date){
  if(rangeStart%60!==0&&!inCompressed(rangeStart)){
   html+=`<div class="compressed-hour-label" style="top:${yAt(rangeStart).toFixed(2)}px">${hm(rangeStart)}</div>`;
  }
+ const visibleHourLabels=new Set();
  for(let m=Math.ceil(rangeStart/60)*60;m<rangeEnd;m+=60){
-  if(inCompressed(m)||merged.some(c=>m===c.start||m===c.end))continue;
+  if(!inCompressed(m))visibleHourLabels.add(m);
+ }
+ // For each compressed fixed block, retain its start-hour and end-hour labels.
+ for(const c of merged){
+  const startHour=Math.floor(c.start/60)*60;
+  const endHour=Math.floor(Math.max(c.start,c.end-1)/60)*60;
+  if(startHour>=rangeStart&&startHour<rangeEnd)visibleHourLabels.add(startHour);
+  if(endHour>=rangeStart&&endHour<rangeEnd)visibleHourLabels.add(endHour);
+ }
+ for(const m of [...visibleHourLabels].sort((a,b)=>a-b)){
   const top=yAt(m);
   html+=`<div class="compressed-hour-label" style="top:${top.toFixed(2)}px">${hm(m)}</div>`;
  }
@@ -202,7 +212,7 @@ function dropTimelineHTML(date){
   const visibleStart=(today&&!b.taskId)?Math.max(rawStart,nowM):rawStart,visibleEnd=Math.min(rawEnd,rangeEnd);
   if(visibleEnd<=visibleStart)continue;
   const title=esc(b.title||task?.name||'任務'),movable=!!b.taskId,top=yAt(visibleStart),height=Math.max(24,yAt(visibleEnd)-yAt(visibleStart)-4),priority=task?.priority||'should';
-  const card=`<div class="continuous-event ${movable?'movable-event priority-'+priority:''} ${b.fixed?'fixed-event':''}" style="top:${top.toFixed(2)}px;height:${height.toFixed(2)}px" data-event-block="${b.id}"><div class="drop-event-title">${title}</div><div class="drop-event-meta">${b.start}–${b.end} · ${dur} 分鐘${b.fixed?' · 固定／睡眠':''}</div>${movable?`<div class="event-actions"><button type="button" class="move-handle" data-move-block="${b.id}" aria-label="拖動調整 ${title} 時間">⠿ 移動</button><button type="button" class="unschedule-button" onclick="unscheduleTask('${b.id}','${date}')">取消安排</button></div>`:(!b.fixed?`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除</button></div>`:'')}</div>`;
+  const card=`<div class="continuous-event ${movable?'movable-event priority-'+priority:''} ${b.fixed?'fixed-event':''}" style="top:${top.toFixed(2)}px;height:${height.toFixed(2)}px" data-event-block="${b.id}" ${movable?`data-move-block="${b.id}"`:''}><div class="drop-event-title">${title}</div><div class="drop-event-meta">${b.start}–${b.end} · ${dur} 分鐘${b.fixed?' · 固定／睡眠':''}</div>${movable?`<div class="event-actions"><button type="button" class="move-handle" data-move-block="${b.id}" aria-label="拖動調整 ${title} 時間">⠿ 移動</button><button type="button" class="unschedule-button" onclick="unscheduleTask('${b.id}','${date}')">取消安排</button></div>`:(!b.fixed?`<div class="task-actions"><button class="secondary" onclick="editBlock('${date}','${b.id}')">修改</button><button class="ghost" onclick="removeBlock('${date}','${b.id}')">移除</button></div>`:'')}</div>`;
   html+=card;
  }
  html+='</div>';
@@ -216,7 +226,7 @@ function bindDragHandles(){
  document.querySelectorAll('[data-move-block]').forEach(el=>{el.onpointerdown=startBlockDrag;el.oncontextmenu=e=>e.preventDefault()});
 }
 function startTaskDrag(e){if(e.button!==undefined&&e.button!==0)return;let id=e.currentTarget.dataset.dragTask,t=taskById(id);if(!t)return;beginTimelineDrag(e,{kind:'new',id,el:e.currentTarget.closest('.pending-task'),label:t.name,duration:t.duration})}
-function startBlockDrag(e){if(e.button!==undefined&&e.button!==0)return;let blockId=e.currentTarget.dataset.moveBlock,b=(db.days[currentDate]?.blocks||[]).find(x=>x.id===blockId);if(!b||!b.taskId)return;let t=taskById(b.taskId);if(!t)return;beginTimelineDrag(e,{kind:'move',id:b.taskId,blockId:b.id,el:e.currentTarget.closest('.continuous-event'),label:t.name,duration:duration(b),originalStart:b.start})}
+function startBlockDrag(e){if(e.button!==undefined&&e.button!==0)return;if(e.currentTarget.classList?.contains('continuous-event')&&e.target.closest('button'))return;e.stopPropagation();let blockId=e.currentTarget.dataset.moveBlock,b=(db.days[currentDate]?.blocks||[]).find(x=>x.id===blockId);if(!b||!b.taskId)return;let t=taskById(b.taskId);if(!t)return;beginTimelineDrag(e,{kind:'move',id:b.taskId,blockId:b.id,el:e.currentTarget.closest('.continuous-event'),label:t.name,duration:duration(b),originalStart:b.start})}
 function beginTimelineDrag(e,state){e.preventDefault();activeDrag={...state,pointerId:e.pointerId,started:true};activeDrag.el?.classList.add('is-dragging');let ghost=document.createElement('div');ghost.className='drag-ghost';ghost.id='dragGhost';ghost.textContent=`${state.label} · ${state.duration} 分鐘`;document.body.appendChild(ghost);moveTaskGhost(e.clientX,e.clientY);document.addEventListener('pointermove',moveTaskDrag);document.addEventListener('pointerup',endTaskDrag,{once:true});document.addEventListener('pointercancel',cancelTaskDrag,{once:true})}
 function moveTaskGhost(x,y){let g=$('dragGhost');if(g){g.style.left=x+'px';g.style.top=y+'px'}}
 function moveTaskDrag(e){if(!activeDrag||e.pointerId!==activeDrag.pointerId)return;e.preventDefault();moveTaskGhost(e.clientX,e.clientY);if(e.clientY>window.innerHeight-76)window.scrollBy(0,18);else if(e.clientY<64)window.scrollBy(0,-18);document.querySelectorAll('.drop-slot.drop-hover').forEach(x=>x.classList.remove('drop-hover'));let target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.drop-slot');if(target)target.classList.add('drop-hover')}
