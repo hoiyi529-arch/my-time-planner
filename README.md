@@ -31,3 +31,9 @@ Upload the extracted files to the root of the GitHub Pages repository. Keep the 
 
 ## 2.3 change
 - Compresses fixed timeline activities longer than 60 minutes into a compact visual row and labels their start/end hours. Actual times and scheduling calculations remain unchanged.
+
+
+## 2.4 change
+- Fixed activities longer than 60 minutes use proportional visual compression while preserving exact start/end positions on the 15-minute timeline. Only fixed-activity start/end labels are shown inside compressed spans.
+- Restores exact placement for adjacent fixed activities such as post-work commute; free intervals remain available for task scheduling.
+- Task blocks and localStorage schema are unchanged.

@@ -187,6 +187,17 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(max-width:520px){.planning-board{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:6px}.planning-board>.card{padding:9px 7px}.planning-board .pending-task{display:flex;padding:7px 5px}.planning-board .drag-handle{font-size:9px;padding:4px 5px}.planning-board .drop-slot{grid-template-columns:32px minmax(0,1fr);gap:3px}.planning-board .drop-time{font-size:9px}.planning-board .drop-target{font-size:9px;padding:5px 3px}.planning-board .continuous-event{padding:5px 4px}.planning-board .drop-event-title{font-size:9px}.planning-board .drop-event-meta{font-size:8px}.sleep-plan-grid{grid-template-columns:minmax(0,1fr)}.sleep-plan-grid label{min-height:0}.daily-task-row{padding:7px 8px}.daily-task-meta{font-size:10px}}
 
 </style>
+
+<style>
+/* My Time 2.4: quarter-hour timeline geometry with proportionally compressed long fixed activities. */
+.quarter-timeline .drop-slot{height:100%!important;min-height:0!important;align-items:stretch;}
+.quarter-timeline .drop-time{padding-top:1px;line-height:1.1;overflow:visible;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.quarter-timeline .drop-target{height:calc(100% - 2px)!important;min-height:0!important;margin:1px 0;padding:1px 3px;overflow:hidden;}
+.quarter-timeline .drop-slot.fixed-slot .drop-target{visibility:hidden;border:0;background:transparent;}
+.quarter-timeline .continuous-event{margin-top:0;height:var(--event-height);min-height:0;align-self:stretch;}
+.quarter-timeline .continuous-event.fixed-event{overflow:hidden;}
+.quarter-timeline .compressed-slot .drop-time{font-weight:700;color:var(--ink);}
+</style>
 </head>
 <body>
 <header><div class="eyebrow">PERSONAL DAILY PLANNER</div><h1>My Time</h1><p>先安排時間，再安排生活。</p></header>
@@ -255,3 +266,14 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 <div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>T</option><option>F</option><option>N</option><option>(F)</option><option>C</option><option>M-t4</option><option>M-t7</option><option>MC</option><option>10–18m</option><option>澳門門診</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
 <script src="app.js"></script>
 </body></html>
+<style>
+/* My Time 2.4: quarter-hour timeline geometry with proportionally compressed long fixed activities. */
+.quarter-timeline{grid-template-rows:var(--quarter-rows);}
+.quarter-timeline .drop-slot{height:100%!important;min-height:0!important;align-items:stretch;}
+.quarter-timeline .drop-time{padding-top:1px;line-height:1.1;overflow:visible;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.quarter-timeline .drop-target{height:calc(100% - 2px)!important;min-height:0!important;margin:1px 0;padding:1px 3px;overflow:hidden;}
+.quarter-timeline .drop-slot.fixed-slot .drop-target{visibility:hidden;border:0;background:transparent;}
+.quarter-timeline .continuous-event{margin-top:0;height:var(--event-height);min-height:0;align-self:stretch;}
+.quarter-timeline .continuous-event.fixed-event{overflow:hidden;}
+.quarter-timeline .compressed-slot .drop-time{font-weight:700;color:var(--ink);}
+</style>
