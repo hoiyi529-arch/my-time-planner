@@ -1,10 +1,25 @@
-# My Time 2.4 Fix 2
+# My Time v1.14
 
-以 My Time 2.4 Fix 為基礎，針對測試回報作兩項調整：
+Personal Daily Planner PWA. Local-only data is stored in `localStorage` under the existing key `mytime_v1`.
 
-- 長固定時段的壓縮區域保留開始小時及結束小時標籤；中間小時仍省略。重疊標籤以同一時間值去重。
-- 已安排的普通任務可直接在整個任務方塊上按住拖曳，拖回左側 To-do List 取消安排；短任務不再依賴被裁切的細小「移動」按鈕。
+## v1.14 updates
+- Fixed task date validation and replaced the text date prompt with the native date picker (limited to yesterday, today, and tomorrow).
+- Made the daily timeline height adaptive to the latest visible event, with a control to expand to all 24 hours.
+- Applied the existing Must / Should / Could priority colors to scheduled task blocks.
+- Added a visible “取消安排” action to scheduled task blocks while keeping drag-to-move.
+- Bumped the service worker cache version to ensure updated assets are fetched without clearing site data.
 
-普通任務仍按實際時長顯示，時間定位與 15 分鐘拖曳計算保留原有設定。
+## Deploy
+Upload the six app files (`index.html`, `app.js`, `sw.js`, `manifest.webmanifest`, `icon.svg`, `README.md`) to the repository root. Do not clear Chrome site data; export a JSON backup before updating.
 
-已完成 JavaScript 語法與 ZIP 完整性檢查；尚未在 Samsung Browser / PWA 實機環境完成操作測試。
+
+## v1.15 日期與時間操作分離
+- 「安排日期」只更新任務日期，任務仍留在 To-do List，不會加入時間軸。
+- 「安排時間／改時間」只要求輸入開始時間，並在任務指定日期（若未指定則使用目前日期）建立時間軸安排。
+- 已安排任務修改日期時，會先取消原時間軸區塊，再留在指定日期的 To-do List。
+
+
+## v1.15 日期選項及 To-do 優先排序
+- 新增任務的日期選項限制為無日期／今日／明天。
+- 任務卡片的「安排日期」同樣只提供無日期／今日／明天；只改日期，不會安排時間。
+- 每日 To-do List 及任務池按必須做（粉紅）→應該做（黃）→可以做（綠）排序，同組維持建立先後。
