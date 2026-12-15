@@ -94,7 +94,7 @@ function renderHome(){
  $('available').textContent=(available/60).toFixed(1)+'h';$('planned').textContent=(assigned/60).toFixed(1)+'h';$('remaining').textContent=(remaining/60).toFixed(1)+'h';
  const ts=db.tasks.filter(t=>t.date===date),done=ts.filter(t=>t.done).length;
  $('progressBar').style.width=(ts.length?done/ts.length*100:0)+'%';$('progressText').textContent=`完成 ${done} / ${ts.length} 項任務`;
- const pending=db.tasks.filter(t=>!t.done&&(t.date?t.date===date:t.plannedDate===date)).sort((a,b)=>priorityRank(a)-priorityRank(b)||(a.created||0)-(b.created||0));
+ const pending=db.tasks.filter(t=>!t.done&&(t.date?t.date===date:t.plannedDate===date)).sort((a,b)=>(a.created||0)-(b.created||0));
  $('homePendingCount').textContent=`${pending.length} 項任務`;
  $('homePendingContent').innerHTML=pending.length?`<div class="pending-list">${pending.map(t=>{let b=(d.blocks||[]).find(x=>x.taskId===t.id);return `<div class="pending-task priority-${t.priority||'should'}" data-pending-id="${t.id}"><div class="pending-main"><strong>${esc(t.name)}</strong><div class="meta">${t.duration} 分鐘${b?` · <b class="scheduled-label">已安排 ${b.start}</b>`:(t.plannedDate?' · '+esc(t.plannedDate):' · 未安排')}</div></div>${b?'':`<button class="drag-handle" type="button" data-drag-task="${t.id}" aria-label="拖曳 ${esc(t.name)}">⠿ 拖曳</button>`}</div>`}).join('')}</div>`:'<div class="empty">沒有待辦任務</div>';
  $('homeScheduleSummary').textContent=`${blocks.length} 個時段`;
@@ -103,9 +103,8 @@ function renderHome(){
 }
 function openDate(date){currentDate=clampSelectableDate(date);updateDatePickerBounds();renderHome();go('schedule')}
 function taskHTML(t){const priority=t.priority||'should';return `<div class="task priority-${priority} ${t.done?'done':''}"><div class="row between"><div><strong class="taskname">${esc(t.name)}</strong><div class="small muted">${t.duration} 分鐘${t.date?' · 已安排 '+esc(t.date):t.plannedDate?' · 只安排 '+esc(t.plannedDate):' · 任務池'}</div></div><input type="checkbox" style="width:22px;height:22px;flex:0 0 22px" ${t.done?'checked':''} onchange="toggleDone('${t.id}',this.checked)"></div>${t.note?`<div class="small muted">${esc(t.note)}</div>`:''}<div class="task-priority-row"><label for="priority-${t.id}">任務分類</label><select id="priority-${t.id}" class="priority-select" onchange="setTaskPriority('${t.id}',this.value)"><option value="must" ${priority==='must'?'selected':''}>必須做・粉紅色</option><option value="should" ${priority==='should'?'selected':''}>應該做・黃色</option><option value="could" ${priority==='could'?'selected':''}>可以做・綠色</option></select></div><div class="task-actions"><button class="secondary" onclick="editTask('${t.id}')">編輯</button><button class="secondary" onclick="setTaskDate('${t.id}')">安排日期</button><button class="secondary" onclick="moveTask('${t.id}')">${t.date?'改時間':'安排時間'}</button><button class="ghost" onclick="deleteTask('${t.id}')">刪除</button></div></div>`}
-function priorityRank(t){return ({must:0,should:1,could:2}[t.priority||'should']??1)}
-function renderTasks(){let s=$('statusFilter').value||'未完成';let arr=db.tasks.filter(t=>(s==='全部'||(s==='已完成'?t.done:!t.done))).sort((a,b)=>(a.done-b.done)||priorityRank(a)-priorityRank(b)||(a.created||0)-(b.created||0));$('taskCount').textContent=`${arr.length} 項`;$('taskList').innerHTML=arr.length?arr.map(taskHTML).join(''):'<div class="empty">沒有任務。</div>'}
-$('taskForm').addEventListener('submit',e=>{e.preventDefault();const dateChoice=$('taskPlanDate').value,today=localDate(new Date()),plannedDate=dateChoice==='today'?today:dateChoice==='tomorrow'?plusDate(today,1):'';let t={id:uid(),name:$('taskName').value.trim(),duration:Math.max(5,Number($('taskDuration').value)),plannedDate,note:$('taskNote').value.trim(),priority:$('taskPriority').value||'should',date:null,done:false,created:Date.now()};db.tasks.push(t);save();e.target.reset();$('taskDuration').value=30;$('taskPriority').value='should';toast(t.plannedDate?`已加入 ${t.plannedDate} 的待辦`:'已加入任務池（未指定日期）');renderTasks();renderHome()});
+function renderTasks(){let s=$('statusFilter').value||'未完成';let arr=db.tasks.filter(t=>(s==='全部'||(s==='已完成'?t.done:!t.done))).sort((a,b)=>(a.done-b.done)||(a.created||0)-(b.created||0));$('taskCount').textContent=`${arr.length} 項`;$('taskList').innerHTML=arr.length?arr.map(taskHTML).join(''):'<div class="empty">沒有任務。</div>'}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();let t={id:uid(),name:$('taskName').value.trim(),duration:Math.max(5,Number($('taskDuration').value)),plannedDate:$('taskPlanDate').value,note:$('taskNote').value.trim(),priority:$('taskPriority').value||'should',date:null,done:false,created:Date.now()};db.tasks.push(t);save();e.target.reset();$('taskDuration').value=30;$('taskPriority').value='should';toast(t.plannedDate?`已加入 ${t.plannedDate} 的待辦`:'已加入任務池（未指定日期）');renderTasks();renderHome()});
 function toggleDone(id,v){
  let t=taskById(id);if(!t)return;
  const date=t.date||currentDate;
@@ -130,20 +129,20 @@ function setTaskPriority(id,value){let t=taskById(id);if(!t)return;if(!['must','
 function editTask(id){let t=taskById(id);if(!t)return;let name=prompt('任務名稱',t.name);if(name===null)return;if(!name.trim())return toast('任務名稱不可空白');let dur=prompt('預計時間（分鐘）',t.duration);if(dur===null)return;t.name=name.trim();t.duration=Math.max(5,Number(dur)||t.duration);let note=prompt('備註',t.note||'');if(note!==null)t.note=note;save();refresh()}
 function deleteTask(id){if(!confirm('確定刪除此任務？'))return;db.tasks=db.tasks.filter(t=>t.id!==id);Object.values(db.days).forEach(d=>d.blocks=(d.blocks||[]).filter(b=>b.taskId!==id));save();refresh()}
 function validISODate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return false;const d=new Date(value+'T12:00:00');return !Number.isNaN(d.getTime())&&localDate(d)===value}
-function setTaskDate(id){
- const t=taskById(id);if(!t)return;
- const today=localDate(new Date()),tomorrow=plusDate(today,1);
- const current=t.plannedDate||t.date||'';
- const currentChoice=current===today?'1':current===tomorrow?'2':'0';
- const choice=prompt(`只安排日期：\n0 = 無日期（任務池）\n1 = 今日（${today}）\n2 = 明天（${tomorrow}）`,currentChoice);
- if(choice===null)return;
- const v=choice.trim();if(!['0','1','2'].includes(v))return toast('請輸入 0、1 或 2');
- const target=v==='1'?today:v==='2'?tomorrow:'';
- if(t.date){const oldDate=t.date;const oldBlock=(db.days[oldDate]?.blocks||[]).find(b=>b.taskId===t.id);if(oldBlock)db.days[oldDate].blocks=db.days[oldDate].blocks.filter(b=>b.id!==oldBlock.id);t.date=null;}
- t.plannedDate=target;save();refresh();
- toast(target?`已設定為${v==='1'?'今日':'明天'}待辦；尚未安排時間`:'已移回任務池');
+function openTaskDatePicker(t){
+ const picker=document.createElement('input');picker.type='date';picker.value=t.plannedDate||t.date||currentDate;
+ const limits=dateLimits();picker.min=limits.min;picker.max=limits.max;picker.setAttribute('aria-label','安排日期');
+ picker.style.position='fixed';picker.style.opacity='0.01';picker.style.width='1px';picker.style.height='1px';picker.style.left='0';picker.style.bottom='0';document.body.appendChild(picker);
+ const cleanup=()=>picker.remove();
+ picker.addEventListener('change',()=>{
+  const date=picker.value;cleanup();
+  if(!validISODate(date))return toast('請選擇有效日期');
+  if(t.date){const oldDate=t.date;const oldBlock=(db.days[oldDate]?.blocks||[]).find(b=>b.taskId===t.id);if(oldBlock)db.days[oldDate].blocks=db.days[oldDate].blocks.filter(b=>b.id!==oldBlock.id);t.date=null;}
+  t.plannedDate=date;save();refresh();toast(`已設定日期 ${date}；任務仍留在 To-do List，尚未安排時間`);
+ });
+ picker.focus();if(typeof picker.showPicker==='function'){try{picker.showPicker()}catch(e){picker.click()}}else picker.click();
 }
-
+function setTaskDate(id){const t=taskById(id);if(!t)return;openTaskDatePicker(t)}
 function moveTask(id){
  const t=taskById(id);if(!t)return;
  const date=t.plannedDate||t.date||currentDate;
