@@ -1,19 +1,15 @@
-# My Time v1.14
+# My Time 2.5
 
-Personal Daily Planner PWA. Local-only data is stored in `localStorage` under the existing key `mytime_v1`.
+本版本以 My Time 2.2 為基礎，將 v1.15_date_priority_sort 的時間軸顯示與安排邏輯移植到 v2.2。
 
-## v1.14 updates
-- Fixed task date validation and replaced the text date prompt with the native date picker (limited to yesterday, today, and tomorrow).
-- Made the daily timeline height adaptive to the latest visible event, with a control to expand to all 24 hours.
-- Applied the existing Must / Should / Could priority colors to scheduled task blocks.
-- Added a visible “取消安排” action to scheduled task blocks while keeping drag-to-move.
-- Bumped the service worker cache version to ensure updated assets are fetched without clearing site data.
+## 本次變更
+- 時間軸渲染函式採用 v1.15 的完整實作：每小時一格、15 分鐘定位、未完成任務按實際時長顯示。
+- 固定行程不再使用 v2.2 的固定 58px 高度，改用 v1.15 的實際時長視覺高度。
+- 移植 v1.15 的 placeWithReflow 自動順延邏輯：移動／新增普通任務時，後續普通任務會按需要順延；固定行程不會被移動。
+- 保留 v2.2 的任務 Must／Should／Could 優先排序及其 To-do 顯示。
+- 保留 v2.2 的睡眠資料結構、班次、更表、任務、設定及其他頁面；沒有把 v1.15 的舊睡眠資料模型覆蓋過來。
+- 更新 Service Worker 快取名稱，避免繼續載入舊版檔案。
 
-## Deploy
-Upload the six app files (`index.html`, `app.js`, `sw.js`, `manifest.webmanifest`, `icon.svg`, `README.md`) to the repository root. Do not clear Chrome site data; export a JSON backup before updating.
-
-
-## v1.15 日期與時間操作分離
-- 「安排日期」只更新任務日期，任務仍留在 To-do List，不會加入時間軸。
-- 「安排時間／改時間」只要求輸入開始時間，並在任務指定日期（若未指定則使用目前日期）建立時間軸安排。
-- 已安排任務修改日期時，會先取消原時間軸區塊，再留在指定日期的 To-do List。
+## 驗證
+已完成 JavaScript 語法檢查、ZIP 完整性檢查及關鍵函式比對。
+尚未在 Samsung Browser／已安裝 PWA 實機完成視覺與拖曳操作測試。
