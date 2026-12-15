@@ -7,7 +7,7 @@
 <meta name="description" content="個人每日時間規劃與任務管理">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Time 2.0｜每日任務規劃</title>
+<title>My Time 2.4｜每日任務規劃</title>
 <style>
 :root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
@@ -186,6 +186,21 @@ nav{padding-left:6px;padding-right:6px;padding-bottom:calc(8px + env(safe-area-i
 main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(max-width:520px){.planning-board{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:6px}.planning-board>.card{padding:9px 7px}.planning-board .pending-task{display:flex;padding:7px 5px}.planning-board .drag-handle{font-size:9px;padding:4px 5px}.planning-board .drop-slot{grid-template-columns:32px minmax(0,1fr);gap:3px}.planning-board .drop-time{font-size:9px}.planning-board .drop-target{font-size:9px;padding:5px 3px}.planning-board .continuous-event{padding:5px 4px}.planning-board .drop-event-title{font-size:9px}.planning-board .drop-event-meta{font-size:8px}.sleep-plan-grid{grid-template-columns:minmax(0,1fr)}.sleep-plan-grid label{min-height:0}.daily-task-row{padding:7px 8px}.daily-task-meta{font-size:10px}}
 
+
+/* My Time 2.4: unified compressed-time coordinate system */
+.compressed-timeline{position:relative;display:block;min-height:82px;margin-left:0;isolation:isolate;overflow:visible}
+.compressed-timeline .compressed-slot{position:absolute;left:0;right:0;display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px;box-sizing:border-box;border-bottom:1px dashed var(--line);z-index:0}
+.compressed-timeline .drop-time{grid-column:1;font-size:10px;color:var(--muted);padding-top:5px;font-variant-numeric:tabular-nums}
+.compressed-timeline .drop-target{grid-column:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:calc(100% - 4px);margin:2px 0;padding:3px;border:1px dashed #d9dfd4;border-radius:7px;background:rgba(255,254,250,.48);font-size:9px;color:#a0a69c}
+.compressed-timeline .continuous-event{position:absolute;left:42px;right:0;z-index:3;align-self:auto;margin:0;min-height:24px;box-sizing:border-box;overflow:hidden;pointer-events:none}
+.compressed-timeline .continuous-event .drop-event-title{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.compressed-timeline .continuous-event .drop-event-meta{font-size:9px;line-height:1.15;margin-top:2px}
+.compressed-timeline .continuous-event .move-handle,.compressed-timeline .continuous-event .task-actions{pointer-events:auto}
+.compressed-timeline .fixed-event{display:block}
+.compressed-hour-label,.compressed-boundary-label{position:absolute;left:0;width:38px;transform:translateY(-6px);font-size:10px;line-height:12px;color:var(--muted);font-variant-numeric:tabular-nums;z-index:1;pointer-events:none}
+.compressed-boundary-label{font-size:9px;color:var(--ink);font-weight:700}
+.compressed-timeline .drop-slot.drop-hover .drop-target{outline:2px solid var(--green);outline-offset:-2px;background:#e6eee3}
+
 </style>
 </head>
 <body>
@@ -200,7 +215,6 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
     <h2 id="todayTitle"><span class="date-value">—</span><span class="date-weekday"></span></h2>
     <button class="secondary date-arrow" id="nextDayBtn" aria-label="後一天" onclick="moveHomeDay(1)">›</button>
    </div>
-   <div class="arrange-row"><button class="secondary arrange-time-btn" onclick="openDate(currentDate)">安排時間</button></div>
    <button class="secondary today-return" id="homeTodayBtn" onclick="homeToday()" hidden>回到今天</button>
   </div>
   <div class="shift-line" style="margin-top:12px"><strong id="todayShift" class="shift-readonly">尚未設定</strong><span class="muted small">今日班次</span></div>
@@ -251,7 +265,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 </section>
 </main>
 <nav>
-<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="roster" onclick="go('roster')">▦<br>更表</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
+<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="schedule" onclick="go('schedule')">◷<br>時間軸</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="roster" onclick="go('roster')">▦<br>更表</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
 </nav>
 <div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>T</option><option>F</option><option>N</option><option>(F)</option><option>C</option><option>M-t4</option><option>M-t7</option><option>MC</option><option>10–18m</option><option>澳門門診</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
 <script src="app.js"></script>

@@ -1,26 +1,11 @@
-# My Time 2.0
+# My Time 2.4
 
-My Time 2.0 is a local-only daily planner PWA.
+此版本以 My Time 2.2 為基礎，僅重整時間軸的固定行程壓縮及共用時間座標計算。
 
-## Files
-- index.html
-- app.js
-- sw.js
-- manifest.webmanifest
-- icon.svg
+- 長於 60 分鐘的固定行程會將中間時段壓縮為約 1.25 個小時格的視覺高度。
+- 固定行程方塊、普通任務及時間軸位置使用同一套實際分鐘至視覺座標換算。
+- 壓縮區內不顯示中間小時標籤。
+- 普通任務仍按實際時長顯示；拖曳放置仍以 15 分鐘為單位。
+- 未刻意修改其他頁面或資料結構。
 
-## Data safety
-The app continues to use the existing `mytime_v1` localStorage key. On first launch it keeps a one-time raw backup in `mytime_v2_migration_backup`. Do not clear Chrome site data. Export a JSON backup before replacing the deployed files.
-
-## Main 2.0 changes
-- Daily date and weekday have their own row; the Arrange Time button is on the next row.
-- Shift badge is shown immediately beside the Today Shift label.
-- Duplicate Arrange Time card removed from Daily.
-- Daily To-do is compact and grouped Must / Should / Could.
-- Schedule page uses a sticky left To-do panel and independently scrollable timeline.
-- Sleep is a planning window only: planned wake time starts the day and planned bedtime ends it. Actual sleep logs are not displayed or used. Existing actual sleep data is preserved in local storage.
-- Fixed bottom navigation remains visible across pages and accounts for mobile safe-area inset.
-- Automatic task reflow removed; overlapping placements are rejected.
-
-## Deploy
-Upload the extracted files to the root of the GitHub Pages repository. Keep the existing local browser data; do not clear site data.
+注意：本 ZIP 已完成靜態程式檢查；尚未在 Samsung Browser / PWA 實機環境完成操作測試。請先保留舊版 ZIP 並匯出資料備份，再測試新版本。
