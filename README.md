@@ -1,4 +1,4 @@
-# My Time 2.3
+# My Time 2.4
 
 My Time 2.3 is a local-only daily planner PWA.
 
@@ -34,6 +34,6 @@ Upload the extracted files to the root of the GitHub Pages repository. Keep the 
 
 
 ## 2.4 change
-- Fixed activities longer than 60 minutes use proportional visual compression while preserving exact start/end positions on the 15-minute timeline. Only fixed-activity start/end labels are shown inside compressed spans.
-- Restores exact placement for adjacent fixed activities such as post-work commute; free intervals remain available for task scheduling.
-- Task blocks and localStorage schema are unchanged.
+- Rebuilt fixed-activity compression from the 2.3 baseline. Long fixed activities use a shared compressed time-to-position scale with the hour labels and following schedule blocks.
+- Only the start-hour and end-hour labels remain visible across a compressed fixed activity; intermediate hour labels are hidden. Exact start/end times remain displayed inside the fixed block.
+- Fifteen-minute drag placement is converted through the same compressed scale. Actual schedule times, overlap checks, and local storage data remain unchanged.
