@@ -186,6 +186,31 @@ nav{padding-left:6px;padding-right:6px;padding-bottom:calc(8px + env(safe-area-i
 main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(max-width:520px){.planning-board{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:6px}.planning-board>.card{padding:9px 7px}.planning-board .pending-task{display:flex;padding:7px 5px}.planning-board .drag-handle{font-size:9px;padding:4px 5px}.planning-board .drop-slot{grid-template-columns:32px minmax(0,1fr);gap:3px}.planning-board .drop-time{font-size:9px}.planning-board .drop-target{font-size:9px;padding:5px 3px}.planning-board .continuous-event{padding:5px 4px}.planning-board .drop-event-title{font-size:9px}.planning-board .drop-event-meta{font-size:8px}.sleep-plan-grid{grid-template-columns:minmax(0,1fr)}.sleep-plan-grid label{min-height:0}.daily-task-row{padding:7px 8px}.daily-task-meta{font-size:10px}}
 
+
+
+/* My Time 2.5 layout refinement: remove past-summary and timeline card/inner scroll */
+#timelineBoard{
+  margin:8px 0;
+  padding:0;
+  min-width:0;
+  max-height:none;
+  height:auto;
+  overflow:visible;
+  overscroll-behavior:auto;
+  -webkit-overflow-scrolling:auto;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+#timelineBoard .row{margin-bottom:6px}
+#pendingCard{
+  position:sticky;
+  top:10px;
+  align-self:start;
+}
+#timelineBoard::-webkit-scrollbar{display:none}
+
 </style>
 </head>
 <body>
@@ -230,7 +255,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  </div>
  <div class="planning-board">
   <div class="card" id="pendingCard"><div class="row between" style="align-items:flex-start;gap:4px"><div><h2 style="margin-bottom:3px">To-do</h2><span class="muted small" id="pendingCount">0 項</span></div><button class="secondary" id="pendingToggle" onclick="togglePending()" style="font-size:10px;padding:5px 7px">收合</button></div><p class="drop-help">按住任務拖到右側時間格。</p><div id="pendingContent"></div></div>
-  <div class="card" id="timelineBoard"><div class="row between" style="align-items:flex-start;gap:4px"><h2>時間軸</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
+  <div id="timelineBoard"><div class="row between" style="align-items:flex-start;gap:4px"><h2>時間軸</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
  </div>
  <div class="card" id="sleepCard"><h2>今日計劃時間範圍</h2><p class="muted small">設定預計起床及睡覺時間，用來界定今日可以安排 To-do 的時間。不記錄實際睡眠。</p><div class="sleep-plan-grid"><div><label for="plannedWakeTime">預計起床時間（開始計劃）</label><input id="plannedWakeTime" type="time"></div><div><label for="plannedBedTime">預計睡覺時間（結束計劃）</label><input id="plannedBedTime" type="time"></div></div><button class="secondary" onclick="saveDailyTimeWindow()">儲存今日時間範圍</button><p class="small muted" id="sleepWindowHint">例如 10:00 起床、翌日 01:00 睡覺，今日計劃範圍為 15 小時。</p></div>
  <div class="card"><h2>固定時段</h2><div id="shiftInfo"></div></div>
