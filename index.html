@@ -211,6 +211,12 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 #timelineBoard::-webkit-scrollbar{display:none}
 
+
+/* My Time 2.5 timing alignment: preserve real-duration task geometry */
+.continuous-event.movable-event{min-height:24px;pointer-events:auto;touch-action:none;cursor:grab}
+.continuous-event.short-task-event{overflow:hidden}
+.continuous-event.short-task-event .event-actions{display:none}
+
 </style>
 </head>
 <body>
