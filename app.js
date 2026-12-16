@@ -38,7 +38,31 @@ function init(){
  if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 function shiftTypes(){return db.settings?.shiftTypes||{}}
-function shiftBlocks(date){let s=rosterShift(date);if(SHIFT[s]){let arr=SHIFT[s].map((x,i)=>({id:'fixed'+i,title:x[0],start:x[1],end:x[2],fixed:true}));if(rosterShift(plusDate(date,1))==='N')arr.push({id:'fixed-n-before',title:'翌日夜更交通',start:'23:20',end:'24:00',fixed:true});if(rosterShift(plusDate(date,-1))==='T'){arr.unshift({id:'fixed-t-return',title:'交通／回家',start:'00:20',end:'01:20',fixed:true});arr.unshift({id:'fixed-t-continuation',title:'夜間工作延續',start:'00:00',end:'00:20',fixed:true});}return arr;}let c=shiftTypes()[s];if(!c||c.off)return [];let a=minutes(c.workStart),b=minutes(c.workEnd);if(b<=a)return [];let before=Math.max(0,Number(c.before)||0),after=Math.max(0,Number(c.after)||0);return [{id:'fixed-before',title:'交通／準備',start:hm(Math.max(0,a-before)),end:c.workStart,fixed:true},{id:'fixed-work',title:c.name||'工作',start:c.workStart,end:c.workEnd,fixed:true},{id:'fixed-after',title:'交通／回家',start:c.workEnd,end:hm(Math.min(1439,b+after)),fixed:true}].filter(x=>minutes(x.start)<minutes(x.end))}
+function shiftBlocks(date){
+ let s=rosterShift(date),arr=[];
+ if(SHIFT[s]){
+  arr=SHIFT[s].map((x,i)=>({id:'fixed'+i,title:x[0],start:x[1],end:x[2],fixed:true}));
+ }else{
+  let c=shiftTypes()[s];
+  if(c&&!c.off){
+   let a=minutes(c.workStart),b=minutes(c.workEnd);
+   if(b>a){
+    let before=Math.max(0,Number(c.before)||0),after=Math.max(0,Number(c.after)||0);
+    arr=[{id:'fixed-before',title:'交通／準備',start:hm(Math.max(0,a-before)),end:c.workStart,fixed:true},{id:'fixed-work',title:c.name||'工作',start:c.workStart,end:c.workEnd,fixed:true},{id:'fixed-after',title:'交通／回家',start:c.workEnd,end:hm(Math.min(1439,b+after)),fixed:true}].filter(x=>minutes(x.start)<minutes(x.end));
+   }
+  }
+ }
+ // A previous day's T shift continues into this date, even when this date is a rest day or has no shift code.
+ if(rosterShift(plusDate(date,-1))==='T'){
+  arr.unshift({id:'fixed-t-return',title:'交通／回家',start:'00:20',end:'01:20',fixed:true});
+  arr.unshift({id:'fixed-t-continuation',title:'夜間工作延續',start:'00:00',end:'00:20',fixed:true});
+ }
+ // Keep the preparation block for the next day's N shift.
+ if(rosterShift(plusDate(date,1))==='N'){
+  arr.push({id:'fixed-n-before',title:'翌日夜更交通',start:'23:20',end:'24:00',fixed:true});
+ }
+ return arr;
+}
 function allShiftCodes(){const first=["M","T","F","N","(F)"];const rest=[...new Set([...Object.keys(SHIFT),...Object.keys(shiftTypes()).filter(x=>!SHIFT[x])])].filter(x=>!first.includes(x)&&x!=="FM").sort((a,b)=>a.localeCompare(b,"zh-Hant"));return [...first,...rest]}
 function allBlocks(date){
  let d=db.days[date]||{blocks:[]},arr=[...shiftBlocks(date),...(d.blocks||[])];
