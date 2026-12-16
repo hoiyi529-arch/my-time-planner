@@ -7,7 +7,7 @@
 <meta name="description" content="個人每日時間規劃與任務管理">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Time 2.5｜每日任務規劃</title>
+<title>My Time 2.6｜每日任務規劃</title>
 <style>
 :root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
@@ -216,6 +216,35 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .continuous-event.movable-event{min-height:24px;pointer-events:auto;touch-action:none;cursor:grab}
 .continuous-event.short-task-event{overflow:hidden}
 .continuous-event.short-task-event .event-actions{display:none}
+
+
+
+/* My Time 2.6: visible cancel-to-To-do control */
+.continuous-event.movable-event{position:relative}
+.continuous-event.movable-event .unschedule-button{
+  position:absolute;
+  top:4px;
+  right:4px;
+  z-index:6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:30px;
+  min-height:24px;
+  margin:0;
+  padding:3px 6px;
+  border:1px solid #e7c9c9;
+  border-radius:6px;
+  background:#fff8f7;
+  color:#8b5555;
+  font-size:10px;
+  line-height:1;
+  font-weight:600;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+.continuous-event.movable-event .drop-event-title,
+.continuous-event.movable-event .drop-event-meta{padding-right:34px}
 
 </style>
 </head>
