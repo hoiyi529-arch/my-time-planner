@@ -1,317 +1,1533 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f3ec">
-<meta name="description" content="個人每日時間規劃與任務管理">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Time 2.8｜每日任務規劃</title>
-<style>
-:root{--bg:#f5f3ec;--paper:#fffefa;--ink:#30382f;--muted:#778075;--line:#e7e5dc;--green:#6e896e;--green2:#e6eee3;--gold:#c69c57;--red:#b76c60;--shadow:0 5px 22px #343b2b0c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:15px}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--green);color:white;font-weight:650}button.secondary{background:#edf0e9;color:var(--ink)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#f5e9e6;color:#9a5147}
-header{padding:22px 18px 12px;max-width:760px;margin:auto}header .eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700}h1{font-size:27px;margin:5px 0 2px}header p{margin:0;color:var(--muted);font-size:13px}
-main{max-width:760px;margin:auto;padding:0 14px 100px}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:var(--shadow)}
-.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}.stat{background:#f7f6f0;border-radius:13px;padding:11px}.stat b{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
-.progress{height:8px;background:#ecebe3;border-radius:9px;overflow:hidden;margin-top:12px}.progress>div{height:100%;background:var(--green);width:0}
-h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fffefaee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;max-width:150px;background:transparent;color:var(--muted);font-size:12px;padding:8px 2px}nav button.active{color:var(--green);background:var(--green2)}
-.page{display:none}.page.active{display:block}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fffefa;color:var(--ink);outline-color:var(--green)}
-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .wide{grid-column:1/-1}
-.task{border:1px solid var(--line);border-radius:13px;padding:12px;margin:8px 0;background:#fffefa}.task.done{opacity:.55}.task.done .taskname{text-decoration:line-through}
-.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:var(--green2);font-size:11px;color:#4f6b50;margin-right:4px}
-.task-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.task-actions button{font-size:12px;padding:7px 10px}
-.pending-list{display:grid;gap:9px}.pending-task{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;background:#fffefa;padding:12px}.pending-task .pending-main{min-width:0;flex:1}.pending-task strong{display:block;overflow-wrap:anywhere}.pending-task .meta{font-size:11px;color:var(--muted);margin-top:3px}.drag-handle{flex:0 0 auto;background:#edf0e9;color:var(--ink);padding:10px 11px;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}.drag-handle:active{background:var(--green2)}.drag-handle[aria-label]{font-size:12px}.pending-task.is-dragging{opacity:.35}.drag-ghost{position:fixed;z-index:1000;pointer-events:none;background:#e6eee3;border:1px solid #9db39b;border-radius:12px;padding:11px 14px;box-shadow:0 8px 25px #0002;max-width:75vw;font-weight:700;transform:translate(-50%,-120%)}
-.available-heading{font-weight:700;margin:4px 0 8px;color:var(--ink)}.available-note{font-size:11px;color:var(--muted);margin:0 0 10px}.scheduled-compact{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:6px 0;background:#f0eee7}.drop-timeline{display:grid;gap:0}.drop-slot{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;min-height:43px;border-bottom:1px dashed var(--line);align-items:stretch}.drop-time{font-size:11px;color:var(--muted);padding-top:12px;font-variant-numeric:tabular-nums}.drop-target{border:1px dashed #d9dfd4;border-radius:8px;margin:3px 0;padding:7px 9px;min-height:36px;background:#fffefa;color:#a0a69c;font-size:11px;display:flex;align-items:center}.drop-slot.busy .drop-target{border-style:solid;background:#f0eee7;color:#7d8278}.drop-slot.task-slot .drop-target{background:#edf3e9;border-color:#cbd9c5;color:var(--ink);display:block}.drop-slot.drop-hover .drop-target{border:2px solid var(--green);background:#e6eee3;color:#405d43}.drop-event-title{font-size:12px;font-weight:700;color:var(--ink)}.drop-event-meta{font-size:10px;color:var(--muted);margin-top:2px}.pending-collapsed{display:none}.drop-help{padding:8px 10px;background:#f7f6f0;border-radius:10px;color:var(--muted);font-size:11px;margin:0 0 10px}
-.timeline{position:relative;margin:5px 0 0 12px;border-left:2px solid #dfe5da;padding-left:18px}
-.event{position:relative;margin:0 0 13px;padding:11px 12px;border-radius:12px;background:#f4f5ef;border-left:4px solid var(--green)}
-.event:before{content:"";position:absolute;left:-25px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--green)}
-.event.fixed{background:#f0eee7;border-color:#a9a18f}.event.taskevent{background:#edf3e9}
-.event .time{font-size:11px;color:var(--muted)}.event strong{display:block;margin:2px 0}
-.blockgrid{display:grid;grid-template-columns:58px 1fr;gap:7px}.hour{font-size:11px;color:var(--muted);padding-top:8px}.hourcontent{min-height:42px;border-bottom:1px dashed var(--line);position:relative}
-.block{display:inline-block;padding:5px 7px;border-radius:8px;background:#e4eddf;font-size:11px;margin:3px 3px 3px 0;max-width:100%}.block.fixed{background:#ece9df}
-.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
-.inline{display:flex;gap:8px;align-items:center}.inline>*{flex:1}
-hr{border:0;border-top:1px solid var(--line);margin:14px 0}
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#30382f;color:white;padding:10px 16px;border-radius:20px;font-size:13px;z-index:20;display:none}
-@media(min-width:600px){main{padding-left:20px;padding-right:20px}.card{padding:19px}.stats{gap:12px}}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="My Time｜每日任務規劃：按班次安排每日 To-do、時間軸同每月更表。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23786b58'/%3E%3Cpath d='M50 28v24l16 10' stroke='%23fffefa' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>My Time｜每日任務規劃</title>
+    <!--
+      My Time（GitHub 版）
+      單一檔案版本：介面、樣式同程式全部喺呢個 index.html 入面，
+      直接上載去 GitHub Pages 就可以運行，唔需要其他檔案。
+      資料儲存在瀏覽器 localStorage（key: mytime_v1，同舊網站相同，
+      所以喺同一個網址更新後，舊資料會保留）。
+      亦可以用「設定 → 資料備份（JSON）」匯出／匯入，同 Muse 版互通。
+    -->
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #faf8f3;
+        --paper: #fffefa;
+        --ink: #34372f;
+        --muted: #858477;
+        --line: #e9e4da;
+        --green: #786b58;
+        --green2: #e9ede5;
+        --gold: #c69c57;
+        --red: #b76c60;
+        --shadow: 0 3px 14px #4c46350b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang HK", sans-serif;
+        font-size: 15px;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input, select, textarea { font: inherit; }
+      button {
+        cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px;
+        background: var(--green); color: #fff; font-weight: 650; min-height: 40px;
+      }
+      button.secondary { background: #edf0e9; color: var(--ink); }
+      button.ghost { background: transparent; color: var(--muted); padding: 8px; }
+      button.danger { background: #f5e9e6; color: #9a5147; }
+      button:disabled { opacity: 0.35; cursor: default; }
 
-.roster-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.roster-day{min-height:62px;border:1px solid var(--line);border-radius:10px;background:#fffefa;padding:5px 2px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.roster-day .daynum{font-size:11px;color:var(--muted)}.roster-day .shiftcode{font-size:12px;font-weight:700}.roster-day.emptyday{background:transparent;border-color:transparent}.roster-day.today{outline:2px solid var(--green)}.roster-legend{line-height:1.8;margin-top:10px}
+      .mt-header { padding: 26px 18px 12px; max-width: 760px; margin: auto; }
+      .mt-header .eyebrow { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+      .mt-header h1 { font-size: 32px; margin: 5px 0 2px; }
+      .mt-header p { margin: 0; color: var(--muted); font-size: 15px; }
+      .mt-main { max-width: 760px; margin: auto; padding: 0 14px 150px; }
+      @media (min-width: 600px) {
+        .mt-main { padding-left: 20px; padding-right: 20px; }
+        .card { padding: 19px; }
+        .stats { gap: 12px; }
+      }
+      .card {
+        background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+        padding: 16px; margin: 10px 0; box-shadow: var(--shadow);
+      }
+      .row { display: flex; align-items: center; gap: 10px; }
+      .between { justify-content: space-between; }
+      .muted { color: var(--muted); }
+      .small { font-size: 12px; }
+      h2 { font-size: 17px; margin: 0 0 12px; }
+      h3 { font-size: 14px; margin: 0 0 8px; }
+      .empty { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+      .inline { display: flex; gap: 8px; align-items: center; }
+      .inline > * { flex: 1; min-width: 0; }
+      hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+      input, select, textarea {
+        width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px;
+        background: #fffefa; color: var(--ink); outline-color: var(--green); min-height: 42px;
+      }
+      label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
+      .formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .formgrid .wide { grid-column: 1 / -1; }
+      .task-date-help { font-size: 11px; line-height: 1.5; color: var(--muted); margin: 8px 0 0; }
 
-.shift-readonly{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border-radius:12px;background:#eef2e9;color:#30392f;font-weight:700}.roster-editor{display:none;position:fixed;inset:0;background:rgba(25,30,25,.38);z-index:1000;align-items:center;justify-content:center;padding:20px}.roster-editor.show{display:flex}.roster-editor-card{width:min(100%,420px);background:#fffefa;border-radius:22px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.18)}.roster-editor-card select{width:100%;margin:12px 0 18px}.roster-editor-card .inline{display:flex;gap:10px}.roster-editor-card .inline button{flex:1}.sleep-entry{padding:9px 0;border-bottom:1px solid var(--line)}.sleep-entry:last-child{border-bottom:0}.sleep-entry .small{color:var(--muted)}input[type="datetime-local"]{min-width:0;width:100%;font-size:14px}.sleep-badge{display:inline-block;padding:3px 8px;border-radius:8px;background:#eef2e9;color:#435342;font-size:12px;margin-left:5px}
- .home-date-header{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}.home-date-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}.date-inline{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:5px;min-width:0;margin-top:2px}.date-inline h2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:0;min-width:0;text-align:center;font-size:clamp(18px,4.8vw,21px);line-height:1.18;white-space:nowrap;letter-spacing:-.35px}.date-inline h2 .date-weekday{font-size:.78em;font-weight:600;line-height:1.15}.date-arrow{width:34px;min-width:34px;height:40px;padding:5px 0;font-size:22px;line-height:1;border-radius:11px}.date-arrow:disabled{opacity:.28;cursor:default}.today-return{font-size:12px;padding:7px 10px;margin:0;align-self:center}.arrange-time-btn{width:auto;min-width:max-content;min-height:40px;padding:8px 12px;white-space:nowrap;line-height:1.2;font-size:14px}.home-date-header .today-return[hidden]{display:none}
+      /* Bottom tab bar */
+      .mt-nav {
+        position: fixed; bottom: 0; left: 0; right: 0;
+        background: rgba(255, 254, 250, 0.94); backdrop-filter: blur(14px);
+        border-top: 1px solid var(--line); display: flex; justify-content: center; z-index: 10;
+        padding-top: 8px; padding-left: 6px; padding-right: 6px;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 8px);
+      }
+      .mt-nav button {
+        flex: 1; min-width: 0; background: transparent; color: var(--muted);
+        font-size: 12px; padding: 8px 2px; line-height: 1.5; min-height: 48px;
+      }
+      .mt-nav button.active { color: var(--green); background: var(--green2); }
 
-/* Handwritten-planner split board */
-.planning-board{display:grid;grid-template-columns:minmax(0,0.78fr) minmax(0,1.22fr);gap:8px;align-items:start}
-.planning-board>.card{margin:8px 0;padding:10px 8px;min-width:0;border-radius:14px}
-.planning-board h2{font-size:14px;line-height:1.25;margin:0 0 7px}
-.planning-board .muted.small{font-size:10px}
-.planning-board .drop-help{font-size:10px;padding:6px;margin:6px 0}
-.planning-board .pending-list{gap:6px}
-.planning-board .pending-task{display:block;padding:8px 7px;border-radius:10px;min-width:0}
-.planning-board .pending-task .pending-main{width:100%}
-.planning-board .pending-task strong{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
-.planning-board .pending-task .meta{font-size:10px;margin-top:3px}
-.planning-board .drag-handle{margin-top:6px;padding:5px 7px;font-size:10px;width:100%;border-radius:8px}
-.planning-board .drop-help{display:none}
-.planning-board .available-heading{font-size:12px;margin:2px 0 5px}
-.planning-board .available-note{font-size:9px;line-height:1.35;margin-bottom:6px}
-.planning-board .drop-timeline{gap:3px}
-.planning-board .drop-slot{grid-template-columns:37px minmax(0,1fr);gap:4px;min-height:45px;border-bottom:1px dashed var(--line)}
-.planning-board .drop-time{font-size:10px;padding-top:7px;line-height:1.2;overflow-wrap:anywhere}
-.planning-board .drop-target{font-size:10px;line-height:1.25;padding:6px 5px;min-height:38px;margin:2px 0;border-radius:7px;overflow-wrap:anywhere}
-.planning-board .drop-event-title{font-size:10px;line-height:1.25;overflow-wrap:anywhere}
-.planning-board .drop-event-meta{font-size:9px;line-height:1.2}
-.planning-board .drop-slot.busy .drop-target{display:block}
-.planning-board .scheduled-compact{display:none}
-.planning-board .empty{padding:12px 4px;font-size:10px}
-#sleepCard{margin-top:12px}
-@media(max-width:360px){.planning-board{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:5px}.planning-board>.card{padding:8px 6px}.planning-board .drop-slot{grid-template-columns:33px minmax(0,1fr);gap:3px}}
+      /* Home */
+      .home-date-header { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; }
+      .date-inline { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 5px; width: 100%; margin-top: 2px; }
+      .date-inline h2 {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        margin: 0; text-align: center; font-size: clamp(20px, 5.5vw, 25px); line-height: 1.18;
+        white-space: nowrap; letter-spacing: -0.35px;
+      }
+      .date-inline h2 .date-weekday { font-size: 0.78em; font-weight: 600; line-height: 1.15; }
+      .date-arrow { width: 40px; min-width: 40px; height: 44px; padding: 5px 0; font-size: 22px; line-height: 1; border-radius: 11px; }
+      .today-return { font-size: 12px; padding: 7px 10px; align-self: center; min-height: 36px; }
+      .shift-line { display: flex; align-items: center; justify-content: flex-start; gap: 10px; margin-top: 12px; }
+      .shift-readonly {
+        display: inline-flex; align-items: center; min-height: 42px; padding: 8px 16px;
+        border-radius: 12px; background: #eef2e9; color: #30392f; font-weight: 700;
+      }
+      .shift-readonly.colored { background: var(--shift-badge); color: #fff; }
+      .card.shift-tinted { background: var(--shift-tint); border-color: color-mix(in srgb, var(--shift-badge) 38%, var(--line)); }
+      .card.shift-tinted .stat { background: rgba(255, 255, 255, 0.55); }
+      .card.shift-tinted .progress { background: rgba(255, 255, 255, 0.65); }
+      .card.shift-tinted .progress > div { background: var(--shift-badge); }
+      .card.shift-tinted .muted { color: color-mix(in srgb, var(--shift-badge) 55%, #5c5a50); }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 15px; }
+      .stat { background: #f7f6f0; border-radius: 13px; padding: 11px; }
+      .stat b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; }
+      .stat span { font-size: 11px; color: var(--muted); }
+      .progress { height: 8px; background: #ecebe3; border-radius: 9px; overflow: hidden; margin-top: 12px; }
+      .progress > div { height: 100%; background: var(--green); transition: width 0.3s; }
+      @media (max-width: 520px) {
+        .stats { gap: 7px; } .stat { padding: 10px; } .stat b { font-size: 20px; }
+        .mt-header { padding-top: 16px; padding-bottom: 6px; }
+        .card { padding: 14px; margin: 8px 0; }
+        .shift-line { margin-top: 8px; } .stats { margin-top: 10px; }
+        .progress { margin-top: 8px; } .daily-priority-group { margin-top: 6px; }
+        .completed-details { margin-top: 10px; padding-top: 8px; }
+      }
+      .daily-tasks-card { padding: 15px; }
+      .daily-priority-group { margin-top: 10px; }
+      .daily-priority-heading {
+        font-size: 12px; font-weight: 750; margin: 0 0 4px; color: #756b5b;
+        display: flex; align-items: center; gap: 7px;
+      }
+      .daily-priority-heading:before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--priority); }
+      .priority-must { --priority: #d99ca7; background: #f8e7e9 !important; border-color: #edd0d4 !important; }
+      .priority-should { --priority: #d1b75f; background: #fbf2d7 !important; border-color: #eee1b5 !important; }
+      .priority-could { --priority: #91ad8c; background: #eaf1e7 !important; border-color: #d6e3d2 !important; }
+      .daily-task-row {
+        display: flex; align-items: center; gap: 8px; border: 1px solid var(--line);
+        border-radius: 10px; padding: 7px 8px; margin: 5px 0; background: #fffefa;
+        min-height: 44px; cursor: pointer; width: 100%; text-align: left; color: var(--ink); font-weight: 400;
+      }
+      .daily-task-row input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 20px; margin: 0; accent-color: #786b58; min-height: 0; }
+      .daily-task-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .daily-task-main strong { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+      .daily-task-meta { font-size: 11px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+      .completed-details { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; color: var(--muted); }
+      .completed-details summary { cursor: pointer; font-size: 13px; font-weight: 650; min-height: 36px; display: flex; align-items: center; }
+      .completed-task { opacity: 0.72; cursor: default; }
+      .completed-task strong { text-decoration: line-through; }
 
-/* Home page handwritten board: visible directly on Daily home */
-.home-planning-board{grid-template-columns:minmax(0,0.82fr) minmax(0,1.18fr);gap:7px;}
-.home-planning-board>.card{margin:8px 0;padding:9px 7px;min-width:0;}
-.home-planning-board .pending-task{display:block;padding:7px 6px;min-width:0;}
-.home-planning-board .pending-task strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere;}
-.home-planning-board .pending-task .meta{font-size:10px;}
-.home-planning-board .drag-handle{display:block;width:100%;margin-top:5px;padding:5px 4px;font-size:10px;}
-.home-planning-board .drop-slot{grid-template-columns:34px minmax(0,1fr);gap:3px;min-height:88px;}
-.home-planning-board .drop-time{font-size:10px;padding-top:7px;}
-.home-planning-board .drop-target{font-size:10px;padding:5px 4px;min-height:78px;overflow-wrap:anywhere;}
-.home-planning-board .drop-event-title{font-size:10px;overflow-wrap:anywhere;}
-.home-planning-board .drop-event-meta{font-size:9px;}
-.home-planning-board .available-note{font-size:9px;line-height:1.3;}
-.home-planning-board .available-heading{font-size:11px;}
-.home-sleep-link{margin-top:10px;}
-@media(max-width:390px){.home-planning-board{grid-template-columns:minmax(0,0.78fr) minmax(0,1.22fr);gap:5px}.home-planning-board>.card{padding:7px 5px}.home-planning-board .drop-slot{grid-template-columns:30px minmax(0,1fr);gap:2px;min-height:82px}.home-planning-board .pending-task{padding:6px 5px}}
+      /* Tasks page */
+      .task { border: 1px solid var(--line); border-radius: 13px; padding: 12px; margin: 8px 0; background: #fffefa; }
+      .task.done { opacity: 0.55; }
+      .task.done .taskname { text-decoration: line-through; }
+      .task input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 22px; accent-color: #786b58; min-height: 0; }
+      .task-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
+      .task-actions button { font-size: 12px; padding: 7px 10px; min-height: 36px; }
+      .task-priority-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+      .task-priority-row label { margin: 0; white-space: nowrap; font-size: 11px; }
+      .task-priority-row select { max-width: 175px; padding: 6px 8px; font-size: 11px; background: rgba(255,255,255,0.65); min-height: 36px; }
 
+      /* Schedule board */
+      .planning-board { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 8px; align-items: start; }
+      .planning-board > .card { margin: 8px 0; padding: 10px 8px; min-width: 0; border-radius: 14px; }
+      .planning-board h2 { font-size: 14px; line-height: 1.25; margin: 0 0 7px; }
+      #pendingCard {
+        position: sticky; top: 10px; align-self: start; max-height: calc(100dvh - 105px);
+        overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; z-index: 4;
+      }
+      #pendingCard::-webkit-scrollbar { width: 3px; }
+      #pendingCard::-webkit-scrollbar-thumb { background: #d9dfd4; border-radius: 8px; }
+      #timelineBoard { margin: 8px 0; padding: 0; min-width: 0; }
+      .pending-priority-group { margin-top: 8px; }
+      .pending-priority-label { font-size: 10px; font-weight: 750; color: #756b5b; margin: 4px 0; display: flex; align-items: center; gap: 5px; }
+      .pending-priority-label:before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--priority); }
+      .pending-task {
+        display: flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+        border-radius: 9px; background: #fffefa; padding: 7px 6px; margin: 5px 0; min-width: 0;
+      }
+      .pending-task .pending-main { min-width: 0; flex: 1; }
+      .pending-task strong { display: block; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+      .pending-task .meta { font-size: 10px; color: var(--muted); margin-top: 3px; }
+      .drag-handle {
+        flex: 0 0 auto; background: #edf0e9; color: var(--ink); padding: 8px 7px; border-radius: 8px;
+        font-size: 11px; touch-action: none; user-select: none; -webkit-user-select: none;
+        min-height: 40px; min-width: 36px;
+      }
+      .drag-handle:active { background: var(--green2); }
+      .pending-task.is-dragging, .continuous-event.is-dragging { opacity: 0.35; }
+      .pending-collapsed { display: none; }
+      .drop-help { padding: 8px 10px; background: #f7f6f0; border-radius: 10px; color: var(--muted); font-size: 11px; margin: 0 0 10px; }
+      .drag-ghost {
+        position: fixed; z-index: 1000; pointer-events: none; background: #e6eee3;
+        border: 1px solid #9db39b; border-radius: 12px; padding: 11px 14px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.13); max-width: 75vw; font-weight: 700;
+        transform: translate(-50%, -120%);
+      }
+      .available-heading { font-weight: 700; margin: 4px 0 8px; font-size: 12px; }
+      .available-note { font-size: 9px; color: var(--muted); margin: 0 0 10px; line-height: 1.35; }
+      .continuous-timeline { position: relative; }
+      .drop-slot { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 3px; border-bottom: 1px dashed var(--line); }
+      .drop-time { font-size: 10px; color: var(--muted); padding-top: 7px; font-variant-numeric: tabular-nums; }
+      .drop-target {
+        border: 1px dashed #d9dfd4; border-radius: 7px; margin: 2px 0; padding: 5px 4px;
+        background: rgba(255,254,250,0.72); color: #a0a69c; font-size: 9px; display: flex; align-items: center;
+      }
+      .drop-slot.drop-hover .drop-target { outline: 2px solid var(--green); outline-offset: -2px; background: #e6eee3; color: #405d43; }
+      .continuous-event {
+        position: absolute; left: 37px; right: 0; z-index: 3; overflow: hidden;
+        border: 1px solid #d8d8d1; border-radius: 9px; background: #f0eee7; padding: 6px 5px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      }
+      .continuous-event.fixed-event { background: #e9e8e1; border-style: dashed; }
+      .continuous-event.movable-event { touch-action: none; cursor: grab; }
+      .continuous-event.movable-event.priority-must { background: #f8e2e5; border-color: #e9c4ca; color: #53373b; }
+      .continuous-event.movable-event.priority-should { background: #f8edc9; border-color: #eadba5; color: #594b28; }
+      .continuous-event.movable-event.priority-could { background: #e2eee1; border-color: #c7ddc5; color: #36523a; }
+      .drop-event-title { font-size: 10px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+      .drop-event-meta { font-size: 9px; line-height: 1.2; margin-top: 3px; color: var(--muted); }
+      .movable-event .drop-event-title, .movable-event .drop-event-meta { padding-right: 38px; }
+      .event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+      .move-handle {
+        display: inline-block; padding: 5px 7px; border-radius: 8px;
+        background: rgba(255,255,255,0.65); color: #405d43; font-size: 9px; min-height: 28px;
+      }
+      .short-task-event .event-actions { display: none; }
+      .unschedule-button {
+        position: absolute; top: 4px; right: 4px; z-index: 6; display: flex; align-items: center;
+        justify-content: center; min-width: 36px; min-height: 32px; margin: 0; padding: 3px 6px;
+        border: 1px solid #e7c9c9; border-radius: 6px; background: #fff8f7; color: #8b5555;
+        font-size: 10px; line-height: 1; font-weight: 600;
+      }
+      .timeline-expand { display: block; width: 100%; margin-top: 8px; padding: 8px 10px; font-size: 11px; }
+      @media (max-width: 520px) {
+        .planning-board { gap: 6px; }
+        .planning-board > .card { padding: 9px 7px; }
+        .planning-board .pending-task { padding: 7px 5px; }
+        .planning-board .drop-slot { grid-template-columns: 32px minmax(0, 1fr); }
+        .continuous-event { left: 35px; padding: 5px 4px; }
+        .drop-event-title { font-size: 9px; }
+        .drop-event-meta { font-size: 8px; }
+      }
+      .sleep-plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .sleep-plan-grid > div { min-width: 0; }
+      .sleep-plan-grid label { line-height: 1.4; min-height: 34px; }
+      @media (max-width: 520px) {
+        .sleep-plan-grid { grid-template-columns: minmax(0, 1fr); }
+        .sleep-plan-grid label { min-height: 0; }
+      }
+      .fixed-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
 
-.move-handle{display:inline-block;margin-top:5px;padding:5px 7px;border-radius:8px;background:#e2ecdc;color:#405d43;font-size:10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-.drop-event{padding:3px 0}.drop-event.is-dragging{opacity:.35}.drop-slot{touch-action:pan-y}.drop-slot.drop-hover .drop-target{outline:2px solid var(--green);outline-offset:-2px}
-.scheduled-label{color:#527451;font-weight:700}
-@media(max-width:390px){.move-handle{font-size:9px;padding:4px 5px}}
-/* v1.9: floating To-do panel while the right timeline scrolls */
-.home-planning-board>#homePendingCard{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - 108px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;z-index:4}
-.home-planning-board>#homePendingCard::-webkit-scrollbar{width:3px}
-.home-planning-board>#homePendingCard::-webkit-scrollbar-thumb{background:#d9dfd4;border-radius:8px}
-@supports not (height:100dvh){.home-planning-board>#homePendingCard{max-height:calc(100vh - 108px)}}
-/* v1.7: continuous task blocks spanning hourly grid rows */
-.continuous-timeline{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:repeat(24,var(--hour-height,82px));gap:0;isolation:isolate}
-.continuous-timeline .drop-slot{display:grid;grid-template-columns:34px minmax(0,1fr);grid-column:1/-1;height:var(--hour-height,82px);min-height:0;box-sizing:border-box;border-bottom:1px dashed var(--line);gap:3px;z-index:0}
-.continuous-timeline .drop-time{grid-column:1;padding-top:7px;font-size:10px;align-self:start}
-.continuous-timeline .drop-target{grid-column:2;min-height:0;height:calc(var(--hour-height,82px) - 5px);box-sizing:border-box;margin:2px 0;padding:5px 4px;border:1px dashed #d9dfd4;border-radius:7px;background:rgba(255,254,250,.72);font-size:9px;color:#a0a69c;align-items:center}
-.continuous-timeline .past-slot .drop-target{visibility:hidden}
-.continuous-event{z-index:3;position:relative;align-self:start;margin-top:var(--event-offset,0px);height:var(--event-height,40px);min-height:24px;box-sizing:border-box;overflow:hidden;border:1px solid #d8d8d1;border-radius:9px;background:#f0eee7;padding:6px 5px;box-shadow:0 1px 2px rgba(0,0,0,.04);pointer-events:none}
-.continuous-event .drop-event-title{font-size:10px;line-height:1.25;overflow-wrap:anywhere}
-.continuous-event .drop-event-meta{font-size:9px;line-height:1.2;margin-top:3px;color:var(--muted)}
-.continuous-event .move-handle{pointer-events:auto;touch-action:none;margin-top:5px;padding:4px 5px;font-size:9px;max-width:100%}
-.continuous-event .task-actions{pointer-events:auto}
-.continuous-event.fixed-event{background:#e9e8e1;border-style:dashed}
-.continuous-timeline .drop-slot.drop-hover .drop-target{outline:2px solid var(--green);outline-offset:-2px;background:#e6eee3}
-;
+      /* Roster */
+      .roster-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+      .roster-day {
+        min-height: 62px; border: 1px solid var(--line); border-radius: 10px; background: #fffefa;
+        padding: 5px 2px; text-align: center; color: var(--ink); display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 4px; font-weight: 400;
+      }
+      .roster-day .daynum { font-size: 11px; color: var(--muted); }
+      .roster-day .shiftcode { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+      .roster-day.emptyday { background: transparent; border-color: transparent; }
+      .roster-day.has-shift { background: var(--shift-tint); border-color: color-mix(in srgb, var(--shift-badge) 42%, var(--line)); }
+      .roster-day.has-shift .daynum { color: color-mix(in srgb, var(--shift-badge) 65%, #55534a); font-weight: 650; }
+      .roster-day.has-shift .shiftcode {
+        background: var(--shift-badge); color: #fff; border-radius: 6px; padding: 2px 5px;
+        font-size: 11px; line-height: 1.25; max-width: calc(100% - 2px);
+      }
+      .roster-day.today { outline: 2px solid var(--green); outline-offset: 1px; }
+      .roster-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+      .legend-chip {
+        background: var(--shift-tint); border: 1px solid color-mix(in srgb, var(--shift-badge) 42%, var(--line));
+        color: color-mix(in srgb, var(--shift-badge) 78%, #33312a); border-radius: 8px;
+        padding: 3px 8px; font-size: 11px; font-weight: 700; line-height: 1.4;
+      }
+      .roster-weekday { font-size: 12px; color: var(--muted); text-align: center; font-weight: 700; }
 
-/* v1.8: compact elapsed history + current/future timeline only */
-.continuous-timeline{grid-template-rows:var(--first-height,82px) repeat(calc(var(--row-count,24) - 1),var(--hour-height,82px))}
-.continuous-timeline .drop-slot:first-of-type{height:var(--first-height,82px)}
-.continuous-timeline .drop-slot:first-of-type .drop-target{height:calc(var(--first-height,82px) - 5px)}
-.elapsed-summary{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 8px;padding:6px 7px;border-radius:9px;background:#f5f3ed;color:var(--muted);font-size:9px}
-.elapsed-summary>span:first-child{font-weight:700;color:var(--ink);margin-right:2px}
-.elapsed-summary>span:not(:first-child){padding:3px 5px;border-radius:6px;background:#ebe9e1}
-
-/* v1.13: task priority colors and exact-day To-do visibility */
-.task.priority-must,.pending-task.priority-must{background:#f8e2e5;border-color:#e9c4ca;color:#53373b}
-.task.priority-should,.pending-task.priority-should{background:#f8edc9;border-color:#eadba5;color:#594b28}
-.task.priority-could,.pending-task.priority-could{background:#e2eee1;border-color:#c7ddc5;color:#36523a}
-.task.priority-must .muted,.pending-task.priority-must .meta{color:#76565c}
-.task.priority-should .muted,.pending-task.priority-should .meta{color:#77683e}
-.task.priority-could .muted,.pending-task.priority-could .meta{color:#567257}
-.task-priority-row{display:flex;align-items:center;gap:8px;margin-top:9px}
-.task-priority-row label{margin:0;white-space:nowrap;font-size:11px}
-.task-priority-row select{max-width:175px;padding:6px 8px;font-size:11px;background:rgba(255,255,255,.65)}
-.task-date-help{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 0 0}
-.home-planning-board .pending-task.priority-must,.home-planning-board .pending-task.priority-should,.home-planning-board .pending-task.priority-could{border-width:1px}
-
-/* v1.14: compact adaptive timeline, priority-colored scheduled tasks and explicit unschedule */
-.continuous-event.movable-event.priority-must{background:#f8e2e5;border-color:#e9c4ca;color:#53373b}
-.continuous-event.movable-event.priority-should{background:#f8edc9;border-color:#eadba5;color:#594b28}
-.continuous-event.movable-event.priority-could{background:#e2eee1;border-color:#c7ddc5;color:#36523a}
-.continuous-event.movable-event.priority-must .drop-event-meta{color:#76565c}
-.continuous-event.movable-event.priority-should .drop-event-meta{color:#77683e}
-.continuous-event.movable-event.priority-could .drop-event-meta{color:#567257}
-.continuous-event.movable-event{min-height:68px;overflow:visible}
-.event-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;pointer-events:auto}
-.continuous-event .event-actions .move-handle{margin-top:0;pointer-events:auto}
-.unschedule-button{border:0;border-radius:7px;padding:4px 6px;background:rgba(255,255,255,.72);color:var(--ink);font-size:9px;line-height:1.2;pointer-events:auto;touch-action:manipulation}
-.timeline-expand{display:block;width:100%;margin-top:8px;padding:8px 10px;font-size:11px}
-
-
-/* My Time 2.0 daily-first redesign */
-:root{--bg:#FAF8F3;--paper:#fffefa;--ink:#34372f;--muted:#858477;--line:#e9e4da;--green:#786b58;--green2:#e9ede5;--shadow:0 3px 14px #4c46350b}
-header{padding-top:26px}header h1{font-size:32px}header p{font-size:15px}
-/* Keep To-do and timeline side by side on the planning board. */
-.daily-tasks-card{padding:17px}
-.daily-priority-group{margin-top:14px}.daily-priority-heading{font-size:13px;font-weight:750;margin:0 0 7px;color:#756b5b;display:flex;align-items:center;gap:7px}
-.daily-priority-heading:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--priority)}
-.priority-must{--priority:#d99ca7;background:#f8e7e9!important;border-color:#edd0d4!important}
-.priority-should{--priority:#d1b75f;background:#fbf2d7!important;border-color:#eee1b5!important}
-.priority-could{--priority:#91ad8c;background:#eaf1e7!important;border-color:#d6e3d2!important}
-.daily-task-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:12px;margin:7px 0;background:#fffefa}
-.daily-task-row input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:#786b58}
-.daily-task-main{flex:1;min-width:0}.daily-task-main strong{display:block;overflow-wrap:anywhere}.daily-task-meta{font-size:12px;color:var(--muted);margin-top:4px}
-.completed-details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;color:var(--muted)}.completed-details summary{cursor:pointer;font-size:13px;font-weight:650}
-.completed-task{opacity:.72}.completed-task strong{text-decoration:line-through}
-@media(max-width:520px){.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}.card{border-radius:18px}}
-
-/* My Time 2.0 final agreed layout */
-.pending-priority-group{margin-top:8px}.pending-priority-label{font-size:10px;font-weight:750;color:#756b5b;margin:4px 0;display:flex;align-items:center;gap:5px}.pending-priority-label:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--priority)}.pending-priority-group:has(.priority-must){--priority:#d99ca7}.pending-priority-group:has(.priority-should){--priority:#d1b75f}.pending-priority-group:has(.priority-could){--priority:#91ad8c}
-
-.home-date-header{gap:10px}.date-inline{grid-template-columns:40px minmax(0,1fr) 40px;width:100%;}.date-inline h2{font-size:clamp(20px,5.5vw,25px)}
-.arrange-row{display:flex;justify-content:flex-end}.arrange-time-btn{min-width:116px}
-.shift-line{display:flex;align-items:center;justify-content:flex-start;gap:10px}.shift-line .shift-readonly{order:0}.shift-line .muted{order:1}
-.daily-tasks-card{padding:15px}.daily-task-row{display:flex;align-items:center;gap:8px;padding:8px 9px;margin:5px 0;border-radius:10px;min-height:42px}.daily-task-row input{width:18px;height:18px;flex:0 0 18px}.daily-task-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.daily-task-main strong{font-size:13px;font-weight:650}.daily-task-meta{font-size:11px;margin:0 0 0 auto;white-space:nowrap}.daily-task-row .task-edit-hit{display:none}.daily-task-row{cursor:pointer}.daily-task-row:focus-within{outline:2px solid #c9b89e}
-.daily-priority-group{margin-top:10px}.daily-priority-heading{font-size:12px;margin-bottom:4px}
-/* Schedule board: sticky To-do on the left, independently scrolling timeline on the right. */
-.planning-board{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:8px;align-items:start}
-#pendingCard{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - 105px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;z-index:4}
-#timelineBoard{max-height:calc(100dvh - 105px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-#pendingCard::-webkit-scrollbar,#timelineBoard::-webkit-scrollbar{width:3px}#pendingCard::-webkit-scrollbar-thumb,#timelineBoard::-webkit-scrollbar-thumb{background:#d9dfd4;border-radius:8px}
-.planning-board .pending-task{display:flex;align-items:center;gap:6px;padding:7px 6px;border-radius:9px}.planning-board .pending-task .pending-main{min-width:0;flex:1}.planning-board .pending-task strong{font-size:12px}.planning-board .pending-task .meta{font-size:10px}.planning-board .drag-handle{width:auto;margin:0;padding:5px 6px;font-size:9px;white-space:nowrap}
-.sleep-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sleep-plan-grid>div{min-width:0}.sleep-plan-grid input{width:100%;min-width:0}.sleep-plan-grid label{line-height:1.4;min-height:34px}
-nav{padding-left:6px;padding-right:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom));}nav button{max-width:none;flex:1;min-width:0}
-main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-@media(max-width:520px){.planning-board{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:6px}.planning-board>.card{padding:9px 7px}.planning-board .pending-task{display:flex;padding:7px 5px}.planning-board .drag-handle{font-size:9px;padding:4px 5px}.planning-board .drop-slot{grid-template-columns:32px minmax(0,1fr);gap:3px}.planning-board .drop-time{font-size:9px}.planning-board .drop-target{font-size:9px;padding:5px 3px}.planning-board .continuous-event{padding:5px 4px}.planning-board .drop-event-title{font-size:9px}.planning-board .drop-event-meta{font-size:8px}.sleep-plan-grid{grid-template-columns:minmax(0,1fr)}.sleep-plan-grid label{min-height:0}.daily-task-row{padding:7px 8px}.daily-task-meta{font-size:10px}}
-
-
-
-/* My Time 2.5 layout refinement: remove past-summary and timeline card/inner scroll */
-#timelineBoard{
-  margin:8px 0;
-  padding:0;
-  min-width:0;
-  max-height:none;
-  height:auto;
-  overflow:visible;
-  overscroll-behavior:auto;
-  -webkit-overflow-scrolling:auto;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-}
-#timelineBoard .row{margin-bottom:6px}
-#pendingCard{
-  position:sticky;
-  top:10px;
-  align-self:start;
-}
-#timelineBoard::-webkit-scrollbar{display:none}
-
-
-/* My Time 2.5 timing alignment: preserve real-duration task geometry */
-.continuous-event.movable-event{min-height:24px;pointer-events:auto;touch-action:none;cursor:grab}
-.continuous-event.short-task-event{overflow:hidden}
-.continuous-event.short-task-event .event-actions{display:none}
-
-
-
-/* My Time 2.6: visible cancel-to-To-do control */
-.continuous-event.movable-event{position:relative}
-.continuous-event.movable-event .unschedule-button{
-  position:absolute;
-  top:4px;
-  right:4px;
-  z-index:6;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  min-width:30px;
-  min-height:24px;
-  margin:0;
-  padding:3px 6px;
-  border:1px solid #e7c9c9;
-  border-radius:6px;
-  background:#fff8f7;
-  color:#8b5555;
-  font-size:10px;
-  line-height:1;
-  font-weight:600;
-  pointer-events:auto;
-  touch-action:manipulation;
-}
-.continuous-event.movable-event .drop-event-title,
-.continuous-event.movable-event .drop-event-meta{padding-right:34px}
-
-</style>
+      /* Modal + toast */
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(25,30,25,0.38); z-index: 1000;
+        display: flex; align-items: center; justify-content: center; padding: 20px;
+      }
+      .modal-card {
+        width: min(100%, 420px); max-height: calc(100dvh - 60px); overflow-y: auto;
+        background: #fffefa; border-radius: 22px; padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+      }
+      .modal-card h3 { font-size: 16px; margin-bottom: 4px; }
+      .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+      .modal-actions button { flex: 1; }
+      .radio-row {
+        display: flex; align-items: center; gap: 10px; border: 1px solid var(--line);
+        border-radius: 12px; padding: 12px; margin: 8px 0; cursor: pointer; font-size: 14px; color: var(--ink);
+      }
+      .radio-row input { width: 20px; height: 20px; flex: 0 0 20px; accent-color: #786b58; min-height: 0; }
+      .toast {
+        position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%);
+        background: #30382f; color: #fff; padding: 10px 16px; border-radius: 20px;
+        font-size: 13px; z-index: 1100; max-width: calc(100vw - 32px); text-align: center;
+      }
+    </style>
+  <link rel="manifest" href="./manifest.webmanifest" />
 </head>
-<body>
-<header><div class="eyebrow">PERSONAL DAILY PLANNER</div><h1>My Time</h1><p>先安排時間，再安排生活。</p></header>
-<main>
-<section id="home" class="page active">
- <div class="card">
-  <div class="home-date-header">
-   <div class="muted small" id="homeDayCaption">今日規劃</div>
-   <div class="date-inline">
-    <button class="secondary date-arrow" id="prevDayBtn" aria-label="前一天" onclick="moveHomeDay(-1)">‹</button>
-    <h2 id="todayTitle"><span class="date-value">—</span><span class="date-weekday"></span></h2>
-    <button class="secondary date-arrow" id="nextDayBtn" aria-label="後一天" onclick="moveHomeDay(1)">›</button>
-   </div>
-   <button class="secondary today-return" id="homeTodayBtn" onclick="homeToday()" hidden>回到今天</button>
-  </div>
-  <div class="shift-line" style="margin-top:12px"><strong id="todayShift" class="shift-readonly">尚未設定</strong><span class="muted small">今日班次</span></div>
-  <div class="stats"><div class="stat"><b id="available">—</b><span>預計可用時間</span></div><div class="stat"><b id="planned">—</b><span>任務預計時間</span></div><div class="stat"><b id="remaining">—</b><span>尚餘時間</span></div></div>
-  <div class="progress"><div id="progressBar"></div></div><div class="muted small" id="progressText" style="margin-top:7px">完成 0 / 0 項任務</div>
- </div>
- <div class="card daily-tasks-card">
-  <div class="row between"><div><h2>今日 To-do</h2><span class="muted small" id="homePendingCount">0 項任務</span></div><button class="secondary" onclick="go('tasks')">＋ 新增任務</button></div>
-  <div id="homePendingContent"></div>
-  <details class="completed-details" id="completedDetails"><summary>已完成 <span id="completedCount">0</span> 項</summary><div id="homeCompletedContent"></div></details>
- </div>
+  <body>
+    <div id="app"></div>
+    <div id="modal-root"></div>
+    <div id="toast-root"></div>
 
-</section>
-<section id="tasks" class="page">
- <div class="card"><h2>新增任務</h2>
-  <form id="taskForm">
-   <label>任務名稱</label><input id="taskName" required maxlength="80" placeholder="例如：日文 N2 文法溫習">
-   <div class="formgrid"><div><label>預計時間（分鐘，可留空）</label><input id="taskDuration" type="number" min="5" max="720" step="5" placeholder="例如 45"></div><div><label>只安排在日期（選填）</label><select id="taskPlanDate"><option value="" selected>無日期（留在任務池）</option><option value="today">今日（只加入今日 To-do）</option><option value="tomorrow">明天（只加入明日 To-do）</option></select></div><div><label>任務分類</label><select id="taskPriority"><option value="must">必須做（粉紅色）</option><option value="should" selected>應該做（黃色）</option><option value="could">可以做（綠色）</option></select></div><div class="wide"><label>備註（選填）</label><input id="taskNote" maxlength="160" placeholder="補充說明"></div></div><p class="task-date-help">只可選無日期、今日或明天。無日期會留在任務池；指定今日或明天只會加入該日 To-do List，不會自動安排時間。</p>
-   <button style="width:100%;margin-top:14px">新增任務</button>
-  </form>
- </div>
- <div class="card"><div class="row between"><h2>任務清單</h2><span class="muted small" id="taskCount"></span></div><p class="small muted">未指定日期的任務會留在任務池；指定日期後，只會加入該日的 To-do List。</p><div class="inline"><select id="statusFilter" onchange="renderTasks()"><option value="未完成">未完成</option><option value="全部">全部任務</option><option value="已完成">已完成</option></select></div><div id="taskList"></div></div>
-</section>
-<section id="schedule" class="page">
- <div class="card">
-  <div class="row between"><h2>每日時間規劃</h2><input id="scheduleDate" type="date" style="width:150px" onchange="changeDate()"></div>
-  <div class="row between"><div><label>當日班次（來自每月更表）</label><strong id="scheduleShift" class="shift-readonly">尚未設定</strong></div><button class="secondary" onclick="addBlock()">＋ 加入固定時段</button></div>
- </div>
- <div class="planning-board">
-  <div class="card" id="pendingCard"><div class="row between" style="align-items:flex-start;gap:4px"><div><h2 style="margin-bottom:3px">To-do</h2><span class="muted small" id="pendingCount">0 項</span></div><button class="secondary" id="pendingToggle" onclick="togglePending()" style="font-size:10px;padding:5px 7px">收合</button></div><p class="drop-help">按住任務拖到右側時間格。</p><div id="pendingContent"></div></div>
-  <div id="timelineBoard"><div class="row between" style="align-items:flex-start;gap:4px"><h2>時間軸</h2><span class="muted small" id="scheduleSummary"></span></div><div id="scheduleContent"></div></div>
- </div>
- <div class="card" id="sleepCard"><h2>今日計劃時間範圍</h2><p class="muted small">設定預計起床及睡覺時間，用來界定今日可以安排 To-do 的時間。不記錄實際睡眠。</p><div class="sleep-plan-grid"><div><label for="plannedWakeTime">預計起床時間（開始計劃）</label><input id="plannedWakeTime" type="time"></div><div><label for="plannedBedTime">預計睡覺時間（結束計劃）</label><input id="plannedBedTime" type="time"></div></div><button class="secondary" onclick="saveDailyTimeWindow()">儲存今日時間範圍</button><p class="small muted" id="sleepWindowHint">例如 10:00 起床、翌日 01:00 睡覺，今日計劃範圍為 15 小時。</p></div>
- <div class="card"><h2>固定時段</h2><div id="shiftInfo"></div></div>
-</section>
-<section id="roster" class="page">
- <div class="card">
-  <div class="row between"><h2>每月更表</h2><span class="muted small">每月獨立輸入</span></div>
-  <div class="inline"><button class="secondary" onclick="moveRosterMonth(-1)">← 上月</button><input id="rosterMonth" type="month" onchange="renderRoster()"><button class="secondary" onclick="moveRosterMonth(1)">下月 →</button></div>
-  <p class="muted small">點選日期，從班次選單選擇當日班別。空白代表尚未輸入，不會自動當作休息日。每個月份獨立保存。</p>
-  <div class="roster-grid" id="rosterCalendar"></div>
-  <div class="roster-legend small muted">M：早更　T：中更　N：夜更　F／C：休息　(F)：待命　其他：特殊班</div>
- </div>
- <div class="card"><h3>班次時間設定</h3><div class="small muted">預設班次時間按原有設定套用。自訂班次可到「設定」→「班次管理」新增。</div></div>
-</section>
-<section id="settings" class="page">
- <div class="card"><h2>個人設定</h2><p class="muted small">資料只儲存在目前瀏覽器的本機空間。可在此管理班次及備份。</p><h3>班次管理</h3><p class="muted small">新增自訂班次後，會自動出現在每月更表選單。預設班次不會被刪除。</p><div id="shiftTypeSettings"></div><div class="inline"><input id="newShiftCode" placeholder="班次代碼，例如 E"><input id="newShiftName" placeholder="班次名稱，例如 特早更"></div><div class="inline"><div><label>上班時間</label><input id="newShiftStart" type="time" value="07:00"></div><div><label>下班時間</label><input id="newShiftEnd" type="time" value="15:20"></div></div><div class="inline"><div><label>上班交通（分鐘）</label><input id="newShiftBefore" type="number" min="0" value="45"></div><div><label>下班交通（分鐘）</label><input id="newShiftAfter" type="number" min="0" value="60"></div></div><button onclick="addShiftType()">＋ 新增班次</button><hr><h3>資料備份</h3><p class="muted small">定期匯出 JSON 備份；換手機或清除網站資料前，先匯出備份。</p><div class="inline"><button class="secondary" onclick="exportData()">匯出備份</button><button class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"><hr><button class="danger" onclick="resetData()">清除所有本機資料</button></div>
-</section>
-</main>
-<nav>
-<button class="active" data-page="home" onclick="go('home')">⌂<br>每日</button><button data-page="schedule" onclick="go('schedule')">◷<br>時間軸</button><button data-page="tasks" onclick="go('tasks')">☷<br>任務</button><button data-page="roster" onclick="go('roster')">▦<br>更表</button><button data-page="settings" onclick="go('settings')">⚙<br>設定</button>
-</nav>
-<div id="rosterEditor" class="roster-editor"><div class="roster-editor-card"><h3 id="rosterEditDate">設定班次</h3><label for="rosterShiftChoice">選擇當日班別</label><select id="rosterShiftChoice"><option value="">尚未設定／清除班次</option><option>M</option><option>T</option><option>F</option><option>N</option><option>(F)</option><option>C</option><option>M-t4</option><option>M-t7</option><option>MC</option><option>10–18m</option><option>澳門門診</option></select><div class="inline"><button class="secondary" onclick="closeRosterEditor()">取消</button><button onclick="saveRosterChoice()">儲存班次</button></div></div></div><div id="toast" class="toast"></div>
-<script src="app.js"></script>
-</body></html>
+    <script>
+      "use strict";
+      /* ============ 資料模型（同 Muse 版 My Time 相同規則） ============ */
+      var STORAGE_KEY = "mytime_v1";
+      var DEFAULT_CATS = ["工作", "健康", "學習", "財務", "興趣", "生活"];
+      var PRIORITIES = ["must", "should", "could"];
+      var PRIORITY_LABELS = { must: "必須做", should: "應該做", could: "可以做" };
+      var PRIORITY_COLORS = { must: "#d99ca7", should: "#d1b75f", could: "#91ad8c" };
+      var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+      function defaultState() {
+        return {
+          tasks: [], days: {}, months: {}, categories: DEFAULT_CATS.slice(),
+          settings: { shiftTypes: { "M-t7": { name: "特殊早更", workStart: "09:00", workEnd: "18:50", before: 45, after: 60 } } }
+        };
+      }
+
+      /* 內置班次：[名稱, 開始, 結束]，包括交通時間 */
+      var SHIFT = {
+        "M": [["交通／準備", "07:15", "08:00"], ["工作", "08:00", "16:20"], ["交通／回家", "16:20", "17:30"]],
+        "FM": [["交通／準備", "07:15", "08:00"], ["工作", "08:00", "16:20"], ["交通／回家", "16:20", "17:30"]],
+        "M-t4": [["交通／準備", "08:15", "09:00"], ["工作", "09:00", "18:30"], ["交通／回家", "18:30", "19:30"]],
+        "M-t7": [["交通／準備", "08:15", "09:00"], ["工作", "09:00", "18:50"], ["交通／回家", "18:50", "19:50"]],
+        "10–18m": [["交通／準備", "09:15", "10:00"], ["工作", "10:00", "18:00"], ["交通／回家", "18:00", "19:00"]],
+        "澳門門診": [["交通／準備", "07:45", "08:30"], ["工作", "08:30", "18:00"], ["交通／回家", "18:00", "19:00"]],
+        "MC": [["交通／準備", "07:45", "08:30"], ["工作", "08:30", "16:30"], ["交通／回家", "16:30", "17:30"]],
+        "T": [["交通／準備", "15:10", "16:00"], ["工作", "16:00", "24:00"]],
+        "N": [["工作", "00:00", "08:20"], ["交通／回家", "08:20", "09:30"]],
+        "F": [], "(F)": [], "C": [], "AL": []
+      };
+      SHIFT["10-18m"] = SHIFT["10–18m"];
+      /* MT 已移除，唔再喺選單出現；只保留辨認舊紀錄，令已儲存嘅更表照常顯示同計算 */
+      var LEGACY_SHIFT = { "MT": [["交通／準備", "07:45", "08:30"], ["工作", "08:30", "16:30"], ["交通／回家", "16:30", "17:30"]] };
+
+      /* 更別顏色（同更表 app 一致）：badge 深色白字，tint 淺色底 */
+      var SHIFT_COLORS = {
+        "(F)": { badge: "#9b59c9", tint: "#f1e4fa" },
+        "F": { badge: "#d84e8b", tint: "#fce3ee" },
+        "AL": { badge: "#6f87b0", tint: "#e3eaf5" },
+        "C": { badge: "#b76c7f", tint: "#f6e6ea" },
+        "M": { badge: "#0b8a7d", tint: "#d9f3ef" },
+        "FM": { badge: "#0b8a7d", tint: "#d9f3ef" },
+        "M-t4": { badge: "#0e9c8c", tint: "#dcf4f0" },
+        "M-t7": { badge: "#0e7c86", tint: "#d8eff2" },
+        "MC": { badge: "#74944c", tint: "#edf3df" },
+        "MT": { badge: "#3e8a3e", tint: "#e0f0df" },
+        "10–18m": { badge: "#278a4e", tint: "#dff2e5" },
+        "10-18m": { badge: "#278a4e", tint: "#dff2e5" },
+        "澳門門診": { badge: "#1e7a46", tint: "#dcefe2" },
+        "T": { badge: "#d97a1f", tint: "#fbe9d6" },
+        "N": { badge: "#2e93b8", tint: "#dff2f9" }
+      };
+      function shiftColor(code) {
+        if (!code) return null;
+        if (SHIFT_COLORS[code]) return SHIFT_COLORS[code];
+        var hash = 0;
+        for (var i = 0; i < code.length; i++) hash = (hash * 31 + code.charCodeAt(i)) % 360;
+        return { badge: "hsl(" + hash + " 45% 38%)", tint: "hsl(" + hash + " 55% 92%)" };
+      }
+
+      function uid() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function localDate(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function minutes(t) {
+        if (t === "24:00") return 1440;
+        var p = String(t).split(":").map(Number);
+        return (p[0] || 0) * 60 + (p[1] || 0);
+      }
+      function hm(n) {
+        var v = (n + 1440) % 1440;
+        return String(Math.floor(v / 60)).padStart(2, "0") + ":" + String(v % 60).padStart(2, "0");
+      }
+      function endHm(n) { return n === 1440 ? "24:00" : hm(n); }
+      function plusDate(s, n) {
+        var d = new Date(s + "T12:00:00");
+        d.setDate(d.getDate() + n);
+        return localDate(d);
+      }
+      function fmtDate(s) {
+        var d = new Date(s + "T12:00:00");
+        return (d.getMonth() + 1) + "月" + d.getDate() + "日 星期" + "日一二三四五六"[d.getDay()];
+      }
+      function dateLimits(today) { return { min: plusDate(today, -1), today: today, max: plusDate(today, 1) }; }
+      function clampDate(date, today) {
+        var r = dateLimits(today);
+        return date < r.min ? r.min : date > r.max ? r.max : date;
+      }
+      function rosterShift(state, date) {
+        var ym = date.slice(0, 7), dd = String(Number(date.slice(8, 10)));
+        return (state.months && state.months[ym] && state.months[ym][dd]) || "";
+      }
+      function shiftTypes(state) { return (state.settings && state.settings.shiftTypes) || {}; }
+
+      function shiftBlocks(state, date) {
+        var s = rosterShift(state, date), arr = [];
+        var builtIn = SHIFT[s] || LEGACY_SHIFT[s];
+        if (builtIn) {
+          arr = builtIn.map(function (x, i) { return { id: "fixed" + i, title: x[0], start: x[1], end: x[2], fixed: true }; });
+        } else {
+          var c = shiftTypes(state)[s];
+          if (c && !c.off) {
+            var a = minutes(c.workStart), b = minutes(c.workEnd);
+            if (b > a) {
+              var before = Math.max(0, Number(c.before) || 0), after = Math.max(0, Number(c.after) || 0);
+              arr = [
+                { id: "fixed-before", title: "交通／準備", start: hm(Math.max(0, a - before)), end: c.workStart, fixed: true },
+                { id: "fixed-work", title: c.name || "工作", start: c.workStart, end: c.workEnd, fixed: true },
+                { id: "fixed-after", title: "交通／回家", start: c.workEnd, end: hm(Math.min(1439, b + after)), fixed: true }
+              ].filter(function (x) { return minutes(x.start) < minutes(x.end); });
+            }
+          }
+        }
+        if (rosterShift(state, plusDate(date, -1)) === "T") {
+          arr.unshift({ id: "fixed-t-return", title: "交通／回家", start: "00:20", end: "01:20", fixed: true });
+          arr.unshift({ id: "fixed-t-continuation", title: "夜間工作延續", start: "00:00", end: "00:20", fixed: true });
+        }
+        if (rosterShift(state, plusDate(date, 1)) === "N") {
+          arr.push({ id: "fixed-n-before", title: "翌日夜更交通", start: "23:20", end: "24:00", fixed: true });
+        }
+        return arr;
+      }
+
+      function allShiftCodes(state) {
+        var first = ["M", "T", "F", "N", "(F)"];
+        var seen = {}, rest = [];
+        Object.keys(SHIFT).concat(Object.keys(shiftTypes(state))).forEach(function (x) {
+          if (seen[x] || first.indexOf(x) >= 0 || x === "FM" || x === "10-18m" || x === "MT") return;
+          seen[x] = true; rest.push(x);
+        });
+        rest.sort(function (a, b) { return a.localeCompare(b, "zh-Hant"); });
+        return first.concat(rest);
+      }
+      function allBlocks(state, date) {
+        var d = state.days[date] || { blocks: [] };
+        return shiftBlocks(state, date).concat(d.blocks || []).sort(function (a, b) { return minutes(a.start) - minutes(b.start); });
+      }
+      function taskById(state, id) { return state.tasks.find(function (t) { return t.id === id; }); }
+      function blockDuration(b) { var x = minutes(b.end) - minutes(b.start); return x > 0 ? x : 0; }
+      function priorityOf(t) { return t.priority === "must" || t.priority === "could" ? t.priority : "should"; }
+      function priorityRank(t) { return { must: 0, should: 1, could: 2 }[priorityOf(t)]; }
+      function overlap(state, date, start, end, ignoreId) {
+        return allBlocks(state, date).some(function (b) {
+          if (b.id === ignoreId) return false;
+          if (b.taskId && taskById(state, b.taskId) && taskById(state, b.taskId).done) return false;
+          return minutes(start) < minutes(b.end) && minutes(end) > minutes(b.start);
+        });
+      }
+
+      /* 計劃範圍（起床至瞓覺）入面嘅可用／已安排／尚餘時間；今日由而家計起 */
+      function calculateDayTimeStats(state, date, blocks, today, now) {
+        var d = state.days[date] || { blocks: [] };
+        var wake = d.planWakeTime || (d.plannedSleepEnd ? d.plannedSleepEnd.slice(11, 16) : "00:00");
+        var bed = d.planBedTime || (d.plannedSleepStart ? d.plannedSleepStart.slice(11, 16) : "23:59");
+        var windowStart = minutes(wake), windowEnd = minutes(bed);
+        if (windowEnd <= windowStart) windowEnd += 1440;
+        if (date === today) windowStart = Math.max(windowStart, now.getHours() * 60 + now.getMinutes());
+        var windowMinutes = Math.max(0, windowEnd - windowStart);
+        function clip(b) { return { start: Math.max(windowStart, minutes(b.start)), end: Math.min(windowEnd, minutes(b.end)) }; }
+        var fixedIntervals = blocks.filter(function (b) { return !b.taskId; }).map(clip)
+          .filter(function (x) { return x.end > x.start; })
+          .sort(function (a, b) { return a.start - b.start; });
+        var fixedBusy = 0, merged = null;
+        fixedIntervals.forEach(function (x) {
+          if (!merged) merged = { start: x.start, end: x.end };
+          else if (x.start <= merged.end) merged.end = Math.max(merged.end, x.end);
+          else { fixedBusy += merged.end - merged.start; merged = { start: x.start, end: x.end }; }
+        });
+        if (merged) fixedBusy += merged.end - merged.start;
+        var assigned = blocks
+          .filter(function (b) { return !!b.taskId && !(taskById(state, b.taskId) && taskById(state, b.taskId).done); })
+          .reduce(function (sum, b) { var x = clip(b); return sum + Math.max(0, x.end - x.start); }, 0);
+        var available = Math.max(0, windowMinutes - fixedBusy);
+        return { available: available, assigned: assigned, remaining: Math.max(0, available - assigned) };
+      }
+
+      /* 將任務放喺指定時間，之後嘅任務順延並避開固定時段；超出午夜就還原 */
+      function placeWithReflow(state, date, block, start, ignoreId) {
+        var dayBlocks = (state.days[date] && state.days[date].blocks) || [];
+        var fixed = allBlocks(state, date).filter(function (x) { return x.id !== ignoreId && !x.taskId; });
+        var tasks = dayBlocks.filter(function (x) {
+          return x.taskId && x.id !== ignoreId && !(taskById(state, x.taskId) && taskById(state, x.taskId).done);
+        });
+        var requested = minutes(start), len0 = blockDuration(block);
+        if (requested + len0 > 1440) return false;
+        block.start = hm(requested); block.end = endHm(requested + len0);
+        var moving = tasks.concat([block]).sort(function (a, b) { return minutes(a.start) - minutes(b.start); });
+        var original = moving.map(function (x) { return { x: x, start: x.start, end: x.end }; });
+        var previousEnd = 0;
+        for (var i = 0; i < moving.length; i++) {
+          var task = moving[i], len = blockDuration(task);
+          var st = Math.max(minutes(task.start), previousEnd), en = st + len;
+          var changed = true, guard = 0;
+          while (changed && guard++ < fixed.length + 2) {
+            changed = false;
+            for (var j = 0; j < fixed.length; j++) {
+              if (st < minutes(fixed[j].end) && en > minutes(fixed[j].start)) {
+                st = minutes(fixed[j].end); en = st + len; changed = true; break;
+              }
+            }
+          }
+          if (en > 1440) {
+            original.forEach(function (v) { v.x.start = v.start; v.x.end = v.end; });
+            return false;
+          }
+          task.start = hm(st); task.end = endHm(en); previousEnd = en;
+        }
+        return true;
+      }
+
+      function ensureDay(state, date) {
+        if (!state.days[date]) state.days[date] = { blocks: [] };
+        if (!Array.isArray(state.days[date].blocks)) state.days[date].blocks = [];
+        return state.days[date];
+      }
+
+      /* 匯入／舊備份格式整理（同舊網站、Muse 版互通） */
+      function normalizeState(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        if (!Array.isArray(raw.tasks) || !raw.days || typeof raw.days !== "object" || !raw.months || typeof raw.months !== "object") return null;
+        var state = {
+          tasks: raw.tasks, days: raw.days, months: raw.months,
+          categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : DEFAULT_CATS.slice(),
+          settings: raw.settings && typeof raw.settings === "object" ? raw.settings : {}
+        };
+        if (!state.settings.shiftTypes) state.settings.shiftTypes = {};
+        if (!state.settings.shiftTypes["M-t7"]) {
+          state.settings.shiftTypes["M-t7"] = { name: "特殊早更", workStart: "09:00", workEnd: "18:50", before: 45, after: 60 };
+        }
+        Object.values(state.months).forEach(function (month) {
+          Object.keys(month).forEach(function (k) { if (month[k] === "FM") month[k] = "M"; });
+        });
+        Object.values(state.days).forEach(function (d) {
+          if (d.shift === "FM") d.shift = "M";
+          if (!Array.isArray(d.blocks)) d.blocks = [];
+        });
+        state.tasks.forEach(function (t) {
+          if (PRIORITIES.indexOf(t.priority) < 0) t.priority = "should";
+          if (t.duration === undefined) t.duration = 30;
+        });
+        return state;
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = normalizeState(JSON.parse(raw));
+            if (parsed) return parsed;
+          }
+        } catch (e) { /* 儲存不可用時照常運行，只係唔保存 */ }
+        return defaultState();
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      /* ============ 畫面狀態 ============ */
+      var state = loadState();
+      var page = "home";
+      var currentDate = localDate(new Date());
+      var rosterMonth = currentDate.slice(0, 7);
+      var pendingCollapsed = false;
+      var expandedDates = {};
+      var statusFilter = "未完成";
+      var modal = null; /* {kind, ...} */
+      var drag = null;
+      var toastTimer = null;
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function todayStr() { return localDate(new Date()); }
+      function commit(toastText) {
+        saveState();
+        render();
+        if (toastText) toast(toastText);
+      }
+      function toast(msg) {
+        var root = document.getElementById("toast-root");
+        root.innerHTML = '<div class="toast" role="status">' + esc(msg) + "</div>";
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { root.innerHTML = ""; }, 2200);
+      }
+      function go(p) { page = p; render(); window.scrollTo(0, 0); }
+      function shiftStyle(code) {
+        var c = shiftColor(code);
+        return c ? ' style="--shift-badge:' + c.badge + ";--shift-tint:" + c.tint + '"' : "";
+      }
+      function shiftBadge(code) {
+        var c = shiftColor(code);
+        return '<strong class="shift-readonly' + (c ? " colored" : "") + '"' + shiftStyle(code) + ">" +
+          esc(code ? code + " 更" : "尚未設定") + "</strong>";
+      }
+
+      /* ============ 任務操作 ============ */
+      function toggleDone(id, v) {
+        var t = taskById(state, id);
+        if (!t) return;
+        if (v) {
+          t.done = true;
+          t.doneAt = new Date().toISOString();
+          t.completedBlocks = [];
+          Object.keys(state.days).forEach(function (date) {
+            var d = state.days[date];
+            (d.blocks || []).filter(function (b) { return b.taskId === id; })
+              .forEach(function (b) { t.completedBlocks.push({ date: date, block: Object.assign({}, b) }); });
+            d.blocks = (d.blocks || []).filter(function (b) { return b.taskId !== id; });
+          });
+          commit("已完成「" + t.name + "」，時間已釋放");
+          return;
+        }
+        t.done = false;
+        delete t.doneAt;
+        var restored = false;
+        (t.completedBlocks || []).forEach(function (x) {
+          var d = ensureDay(state, x.date);
+          if (!overlap(state, x.date, x.block.start, x.block.end, null)) {
+            d.blocks.push(Object.assign({}, x.block));
+            restored = true;
+          }
+        });
+        delete t.completedBlocks;
+        commit(restored ? "已還原「" + t.name + "」，原時間安排已恢復" : "已還原「" + t.name + "」，可自行重新安排時間");
+      }
+      function deleteTask(id) {
+        state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+        Object.values(state.days).forEach(function (d) {
+          d.blocks = (d.blocks || []).filter(function (b) { return b.taskId !== id; });
+        });
+        commit("已刪除任務");
+      }
+      function scheduleTaskAt(id, start) {
+        var t = taskById(state, id);
+        if (!t || !t.duration) return;
+        var date = currentDate;
+        var b = { id: uid(), taskId: id, title: t.name, start: start, end: endHm(minutes(start) + t.duration) };
+        ensureDay(state, date).blocks.push(b);
+        if (!placeWithReflow(state, date, b, start, b.id)) {
+          var d = ensureDay(state, date);
+          d.blocks = d.blocks.filter(function (x) { return x.id !== b.id; });
+          toast("順延後會超出當日時間，未能安排");
+          return;
+        }
+        t.date = date; t.plannedDate = date;
+        commit("已安排「" + t.name + "」：" + b.start + "–" + b.end + "，必要時已順延其他任務");
+      }
+      function moveScheduledTask(blockId, start) {
+        var date = currentDate;
+        var b = ((state.days[date] && state.days[date].blocks) || []).find(function (x) { return x.id === blockId; });
+        if (!b) return;
+        var old = { start: b.start, end: b.end };
+        if (!placeWithReflow(state, date, b, start, blockId)) {
+          b.start = old.start; b.end = old.end;
+          toast("順延後會超出當日時間，原安排保持不變");
+          return;
+        }
+        commit("已移動至 " + b.start + "，後續任務已按需要順延");
+      }
+      function unscheduleTask(blockId, date) {
+        var d = state.days[date];
+        if (!d) return;
+        var b = d.blocks.find(function (x) { return x.id === blockId; });
+        if (!b) return;
+        d.blocks = d.blocks.filter(function (x) { return x.id !== blockId; });
+        var t = b.taskId ? taskById(state, b.taskId) : null;
+        if (t) { t.date = null; t.plannedDate = date; }
+        commit("已取消時間安排，任務已返回左邊 To-do List");
+      }
+
+      /* ============ 每日 ============ */
+      function completedRowsHtml(completed) {
+        return completed.map(function (t) {
+          return '<div class="daily-task-row completed-task"><div class="daily-task-main"><strong>' + esc(t.name) +
+            '</strong><span class="daily-task-meta">' + (t.duration ? t.duration + " 分鐘" : "未估算時間") +
+            '</span></div><button type="button" class="ghost" data-action="restore-task" data-id="' + esc(t.id) +
+            '" aria-label="還原 ' + esc(t.name) + '">還原</button></div>';
+        }).join("");
+      }
+      function homeHtml() {
+        var today = todayStr(), limits = dateLimits(today), date = currentDate;
+        var shift = rosterShift(state, date);
+        var blocks = allBlocks(state, date);
+        var stats = calculateDayTimeStats(state, date, blocks, today, new Date());
+        function isTodayTask(t) { return t.date === date || (!t.date && t.plannedDate === date); }
+        var pending = state.tasks.filter(function (t) { return !t.done && isTodayTask(t); })
+          .sort(function (a, b) { return priorityRank(a) - priorityRank(b) || (a.created || 0) - (b.created || 0); });
+        var estimated = pending.reduce(function (sum, t) { return sum + (Number(t.duration) || 0); }, 0);
+        var allToday = state.tasks.filter(isTodayTask);
+        var doneCount = allToday.filter(function (t) { return t.done; }).length;
+        var completed = allToday.filter(function (t) { return t.done; })
+          .sort(function (a, b) { return String(b.doneAt || "").localeCompare(String(a.doneAt || "")); });
+        var dateObj = new Date(date + "T12:00:00");
+        var isPast = date < limits.today, isTomorrow = date > limits.today;
+        var caption = date === limits.today ? "今日規劃" : isPast ? "昨天" : "明天";
+        var dayBlocks = (state.days[date] && state.days[date].blocks) || [];
+        var color = shiftColor(shift);
+
+        var html = '<section><div class="card' + (color ? " shift-tinted" : "") + '"' + shiftStyle(shift) + ">" +
+          '<div class="home-date-header"><div class="muted small">' + caption + '</div>' +
+          '<div class="date-inline">' +
+          '<button type="button" class="secondary date-arrow" data-action="move-day" data-n="-1" aria-label="前一天"' +
+            (date === limits.min ? " disabled" : "") + ">‹</button>" +
+          "<h2><span>" + (dateObj.getMonth() + 1) + "月" + dateObj.getDate() + '日</span>' +
+          '<span class="date-weekday">星期' + "日一二三四五六"[dateObj.getDay()] + "</span></h2>" +
+          '<button type="button" class="secondary date-arrow" data-action="move-day" data-n="1" aria-label="後一天"' +
+            (date === limits.max ? " disabled" : "") + ">›</button></div>" +
+          (date !== limits.today ? '<button type="button" class="secondary today-return" data-action="go-today">回到今天</button>' : "") +
+          "</div>" +
+          '<div class="shift-line">' + shiftBadge(shift) +
+          '<span class="muted small">' + (date === limits.today ? "今日班次" : "當日班次") + "</span></div>";
+        if (!isPast) {
+          html += '<div class="stats">' +
+            '<div class="stat"><b>' + (stats.available / 60).toFixed(1) + 'h</b><span>預計可用時間</span></div>' +
+            '<div class="stat"><b>' + (estimated / 60).toFixed(1) + 'h</b><span>任務預計時間</span></div>' +
+            '<div class="stat"><b>' + ((stats.available - estimated) / 60).toFixed(1) + 'h</b><span>尚餘時間</span></div></div>';
+        }
+        html += '<div class="progress"><div style="width:' + (allToday.length ? (doneCount / allToday.length) * 100 : 0) + '%"></div></div>' +
+          '<div class="muted small" style="margin-top:7px">完成 ' + doneCount + " / " + allToday.length + " 項任務</div></div>";
+
+        html += '<div class="card daily-tasks-card"><div class="row between"><div><h2>' +
+          (isPast ? "昨日完成任務" : isTomorrow ? "明日 To-do" : "今日 To-do") + '</h2>' +
+          '<span class="muted small">' + (isPast ? "已完成 " + completed.length + " 項" : pending.length + " 項未完成任務") + "</span></div>" +
+          (!isPast ? '<button type="button" class="secondary" data-action="go-tasks">＋ 新增任務</button>' : "") +
+          "</div>";
+        if (isPast) {
+          html += completed.length ? '<div style="margin-top:10px">' + completedRowsHtml(completed) + "</div>"
+            : '<div class="empty">當日沒有已完成任務。</div>';
+        } else if (pending.length) {
+          PRIORITIES.forEach(function (pr) {
+            var group = pending.filter(function (t) { return priorityOf(t) === pr; });
+            if (!group.length) return;
+            html += '<div class="daily-priority-group"><div class="daily-priority-heading" style="--priority:' +
+              PRIORITY_COLORS[pr] + '">' + PRIORITY_LABELS[pr] + "</div>";
+            group.forEach(function (t) {
+              html += '<div class="daily-task-row priority-' + pr + '" data-action="edit-task-row" data-id="' + esc(t.id) + '">' +
+                '<input type="checkbox" data-change="toggle-done" data-id="' + esc(t.id) + '" aria-label="完成 ' + esc(t.name) + '">' +
+                '<div class="daily-task-main"><strong>' + esc(t.name) + '</strong><span class="daily-task-meta">' +
+                (Number(t.duration) > 0 ? t.duration + " 分鐘" : "未估算時間") +
+                (dayBlocks.some(function (b) { return b.taskId === t.id; }) ? " · 已安排" : "") +
+                "</span></div></div>";
+            });
+            html += "</div>";
+          });
+        } else {
+          html += '<div class="empty">' + (isTomorrow ? "明日" : "今日") + "暫時沒有未完成任務。可以新增任務，亦可以休息。</div>";
+        }
+        if (!isPast) {
+          html += '<details class="completed-details"><summary>已完成 ' + completed.length + " 項</summary>" +
+            (completed.length ? completedRowsHtml(completed) : '<div class="empty">尚未有已完成任務。</div>') + "</details>";
+        }
+        return html + "</div></section>";
+      }
+
+      /* ============ 任務 ============ */
+      function tasksHtml() {
+        var s = statusFilter;
+        var arr = state.tasks
+          .filter(function (t) { return s === "全部" || (s === "已完成" ? t.done : !t.done); })
+          .sort(function (a, b) {
+            return Number(a.done) - Number(b.done) || priorityRank(a) - priorityRank(b) || (a.created || 0) - (b.created || 0);
+          });
+        var html = '<section><div class="card"><h2>新增任務</h2><form id="add-task-form">' +
+          '<label for="taskName">任務名稱</label>' +
+          '<input id="taskName" maxlength="80" placeholder="例如：日文 N2 文法溫習">' +
+          '<div class="formgrid"><div><label for="taskDuration">預計時間（分鐘，可留空）</label>' +
+          '<input id="taskDuration" type="number" min="5" max="720" step="5" placeholder="例如 45"></div>' +
+          '<div><label for="taskPlanDate">只安排在日期（選填）</label><select id="taskPlanDate">' +
+          '<option value="">無日期（留在任務池）</option>' +
+          '<option value="today">今日（只加入今日 To-do）</option>' +
+          '<option value="tomorrow">明天（只加入明日 To-do）</option></select></div>' +
+          '<div><label for="taskPriority">任務分類</label><select id="taskPriority">' +
+          '<option value="must">必須做（粉紅色）</option>' +
+          '<option value="should" selected>應該做（黃色）</option>' +
+          '<option value="could">可以做（綠色）</option></select></div>' +
+          '<div class="wide"><label for="taskNote">備註（選填）</label>' +
+          '<input id="taskNote" maxlength="160" placeholder="補充說明"></div></div>' +
+          '<p class="task-date-help">只可選無日期、今日或明天。無日期會留在任務池；指定今日或明天只會加入該日 To-do List，不會自動安排時間。</p>' +
+          '<button type="submit" style="width:100%;margin-top:14px">新增任務</button></form></div>';
+
+        html += '<div class="card"><div class="row between"><h2>任務清單</h2><span class="muted small">' + arr.length + " 項</span></div>" +
+          '<p class="small muted">未指定日期的任務會留在任務池；指定日期後，只會加入該日的 To-do List。</p>' +
+          '<div class="inline"><select aria-label="任務狀態篩選" data-change="status-filter">' +
+          ["未完成", "全部", "已完成"].map(function (v) {
+            return '<option value="' + v + '"' + (s === v ? " selected" : "") + ">" + (v === "全部" ? "全部任務" : v) + "</option>";
+          }).join("") + "</select></div>";
+        if (!arr.length) html += '<div class="empty">沒有任務。</div>';
+        arr.forEach(function (t) {
+          var pr = priorityOf(t);
+          html += '<div class="task priority-' + pr + (t.done ? " done" : "") + '">' +
+            '<div class="row between"><div><strong class="taskname">' + esc(t.name) + '</strong>' +
+            '<div class="small muted">' + (Number(t.duration) > 0 ? t.duration + " 分鐘" : "未估算時間") +
+            (t.date ? " · 已安排 " + esc(t.date) : t.plannedDate ? " · 只安排 " + esc(t.plannedDate) : " · 任務池") +
+            '</div></div><input type="checkbox" data-change="toggle-done" data-id="' + esc(t.id) +
+            '" aria-label="完成 ' + esc(t.name) + '"' + (t.done ? " checked" : "") + "></div>" +
+            (t.note ? '<div class="small muted">' + esc(t.note) + "</div>" : "") +
+            '<div class="task-priority-row"><label for="priority-' + esc(t.id) + '">任務分類</label>' +
+            '<select id="priority-' + esc(t.id) + '" class="priority-select" data-change="task-priority" data-id="' + esc(t.id) + '">' +
+            '<option value="must"' + (pr === "must" ? " selected" : "") + ">必須做・粉紅色</option>" +
+            '<option value="should"' + (pr === "should" ? " selected" : "") + ">應該做・黃色</option>" +
+            '<option value="could"' + (pr === "could" ? " selected" : "") + ">可以做・綠色</option></select></div>" +
+            '<div class="task-actions">' +
+            '<button type="button" class="secondary" data-action="edit-task" data-id="' + esc(t.id) + '">編輯</button>' +
+            '<button type="button" class="secondary" data-action="task-date" data-id="' + esc(t.id) + '">安排日期</button>' +
+            '<button type="button" class="secondary" data-action="arrange-task" data-id="' + esc(t.id) + '">' + (t.date ? "改時間" : "安排時間") + "</button>" +
+            '<button type="button" class="ghost" data-action="delete-task" data-id="' + esc(t.id) + '">刪除</button>' +
+            "</div></div>";
+        });
+        return html + "</div></section>";
+      }
+
+      /* ============ 時間軸 ============ */
+      function timelineHtml(date) {
+        var today = todayStr(), now = new Date();
+        var blocks = allBlocks(state, date);
+        var isToday = date === today;
+        var nowM = now.getHours() * 60 + now.getMinutes();
+        var hourHeight = 82;
+        var unfinished = blocks.filter(function (b) {
+          return b.taskId && !(taskById(state, b.taskId) && taskById(state, b.taskId).done);
+        });
+        var earliestUnfinished = unfinished.length
+          ? Math.min.apply(null, unfinished.map(function (b) { return minutes(b.start); })) : nowM;
+        var baseHour = isToday ? Math.min(Math.floor(nowM / 60), Math.floor(earliestUnfinished / 60)) : 0;
+        var firstMinute = isToday && baseHour === Math.floor(nowM / 60) ? nowM % 60 : 0;
+        var firstHeight = isToday && baseHour === Math.floor(nowM / 60)
+          ? Math.max(22, Math.round((hourHeight * (60 - firstMinute)) / 60)) : hourHeight;
+        var latestEnd = blocks.reduce(function (m, b) { return Math.max(m, minutes(b.end)); }, isToday ? nowM : 0);
+        var naturalEndHour = Math.min(24, Math.max(baseHour + 3, Math.ceil(latestEnd / 60) + 1));
+        var endHour = expandedDates[date] ? 24 : naturalEndHour;
+        var rowCount = Math.max(1, endHour - baseHour);
+        function rowTop(h) { return h === baseHour ? 0 : firstHeight + (h - baseHour - 1) * hourHeight; }
+        var totalHeight = firstHeight + (rowCount - 1) * hourHeight;
+
+        var html = '<div class="available-heading">每小時</div>' +
+          '<p class="available-note">未完成任務會保留完整時間區塊；可在小時內按 15 分鐘移動。</p>' +
+          '<div class="continuous-timeline" style="height:' + totalHeight + 'px">';
+        for (var h = baseHour; h < endHour; h++) {
+          var slotStart = isToday && h === Math.floor(nowM / 60) ? nowM : h * 60;
+          var label = isToday && h === Math.floor(nowM / 60) ? hm(nowM) : hm(h * 60);
+          html += '<div class="drop-slot" data-drop-hour="true" data-hour="' + h + '" data-slot-start="' + slotStart +
+            '" data-time="' + hm(h * 60) + '" style="height:' + (h === baseHour ? firstHeight : hourHeight) + 'px">' +
+            '<div class="drop-time">' + label + '</div><div class="drop-target">＋ 拖到這格</div></div>';
+        }
+        blocks.forEach(function (b) {
+          var rawStart = minutes(b.start), rawEnd = minutes(b.end);
+          var dur = Math.max(1, rawEnd - rawStart);
+          if (rawEnd <= 0 || rawStart >= endHour * 60) return;
+          var task = b.taskId ? taskById(state, b.taskId) : null;
+          if (task && task.done) return;
+          if (isToday && !b.taskId && rawEnd <= nowM) return;
+          var visibleStart = isToday && !b.taskId ? Math.max(rawStart, nowM) : rawStart;
+          var visibleEnd = Math.min(rawEnd, endHour * 60);
+          if (visibleEnd <= visibleStart) return;
+          var hour = Math.floor(visibleStart / 60);
+          if (hour < baseHour || hour >= endHour) return;
+          var offset = visibleStart % 60;
+          var eventOffset = isToday && !b.taskId && hour === Math.floor(nowM / 60)
+            ? Math.max(0, ((visibleStart - nowM) / 60) * hourHeight)
+            : (offset / 60) * hourHeight;
+          var eventHeight = Math.max(32, ((visibleEnd - visibleStart) / 60) * hourHeight - 6);
+          var movable = !!b.taskId;
+          var title = b.title || (task && task.name) || "任務";
+          var pr = task ? priorityOf(task) : "should";
+          html += '<div class="continuous-event' + (movable ? " movable-event priority-" + pr : "") +
+            (movable && dur <= 45 ? " short-task-event" : "") + (b.fixed ? " fixed-event" : "") +
+            '" style="top:' + (rowTop(hour) + eventOffset) + "px;height:" + eventHeight + 'px"' +
+            (movable ? ' data-drag-block="' + esc(b.id) + '"' : "") + ">";
+          if (movable) {
+            html += '<button type="button" class="unschedule-button" data-action="unschedule" data-id="' + esc(b.id) +
+              '" aria-label="取消 ' + esc(title) + ' 的時間安排">取消</button>';
+          }
+          html += '<div class="drop-event-title">' + esc(title) + '</div>' +
+            '<div class="drop-event-meta">' + esc(b.start) + "–" + esc(b.end) + " · " + dur + " 分鐘" +
+            (b.fixed ? " · 固定／睡眠" : "") + "</div>";
+          if (movable) {
+            html += '<div class="event-actions"><span class="move-handle">⠿ 移動</span></div>';
+          } else if (!b.fixed) {
+            html += '<div class="task-actions">' +
+              '<button type="button" class="secondary" data-action="edit-block" data-id="' + esc(b.id) + '">修改</button>' +
+              '<button type="button" class="ghost" data-action="remove-block" data-id="' + esc(b.id) + '">移除</button></div>';
+          }
+          html += "</div>";
+        });
+        return html + "</div>";
+      }
+
+      function scheduleHtml() {
+        var today = todayStr(), limits = dateLimits(today), date = currentDate;
+        var shift = rosterShift(state, date);
+        var pending = state.tasks
+          .filter(function (t) { return !t.done && !t.date && t.plannedDate === date; })
+          .sort(function (a, b) { return priorityRank(a) - priorityRank(b) || (a.created || 0) - (b.created || 0); });
+        var dayBlocks = (state.days[date] && state.days[date].blocks) || [];
+        var fixed = shiftBlocks(state, date);
+        var labels = { must: "Must", should: "Should", could: "Could" };
+        var d = state.days[date] || {};
+        var wake = d.planWakeTime || (d.plannedSleepEnd ? d.plannedSleepEnd.slice(11, 16) : "");
+        var bed = d.planBedTime || (d.plannedSleepStart ? d.plannedSleepStart.slice(11, 16) : "");
+
+        var html = '<section><div class="card"><div class="row between"><h2>每日時間規劃</h2>' +
+          '<input type="date" aria-label="規劃日期" data-change="plan-date" style="width:150px" value="' + date +
+          '" min="' + limits.min + '" max="' + limits.max + '"></div>' +
+          '<div class="row between"><div><label>當日班次（來自每月更表）</label>' + shiftBadge(shift) + "</div>" +
+          '<button type="button" class="secondary" data-action="add-block">＋ 加入固定時段</button></div></div>';
+
+        html += '<div class="planning-board"><div class="card" id="pendingCard">' +
+          '<div class="row between" style="align-items:flex-start;gap:4px"><div>' +
+          '<h2 style="margin-bottom:3px">To-do</h2><span class="muted small">' + pending.length + " 項未安排</span></div>" +
+          '<button type="button" class="secondary" style="font-size:10px;padding:5px 7px;min-height:32px" data-action="toggle-pending">' +
+          (pendingCollapsed ? "展開" : "收合") + "</button></div>" +
+          '<p class="drop-help">按住任務拖到右側時間格。</p>' +
+          '<div class="' + (pendingCollapsed ? "pending-collapsed" : "") + '">';
+        if (pending.length) {
+          PRIORITIES.forEach(function (pr) {
+            var group = pending.filter(function (t) { return priorityOf(t) === pr; });
+            if (!group.length) return;
+            html += '<div class="pending-priority-group"><div class="pending-priority-label" style="--priority:' +
+              PRIORITY_COLORS[pr] + '">' + labels[pr] + "</div>";
+            group.forEach(function (t) {
+              html += '<div class="pending-task priority-' + pr + '" data-pending-task="' + esc(t.id) + '">' +
+                '<div class="pending-main"><strong>' + esc(t.name) + '</strong><div class="meta">' +
+                (Number(t.duration) > 0 ? t.duration + " 分鐘" : "未估算時間") + "</div></div>" +
+                (Number(t.duration) > 0
+                  ? '<button type="button" class="drag-handle" data-drag-new="' + esc(t.id) + '" aria-label="拖曳 ' + esc(t.name) + '">⠿</button>'
+                  : '<span class="small muted">未估時</span>') +
+                "</div>";
+            });
+            html += "</div>";
+          });
+        } else {
+          html += '<div class="empty">目前沒有待安排任務。</div>';
+        }
+        html += '</div></div><div id="timelineBoard">' +
+          '<div class="row between" style="align-items:flex-start;gap:4px"><h2>時間軸</h2>' +
+          '<span class="muted small">' + dayBlocks.length + " 個已排時段</span></div>" +
+          timelineHtml(date) +
+          '<button type="button" class="secondary timeline-expand" data-action="toggle-expanded">' +
+          (expandedDates[date] ? "收起多餘時段" : "查看全部 24 小時") + "</button></div></div>";
+
+        html += '<div class="card" style="margin-top:12px"><h2>今日計劃時間範圍</h2>' +
+          '<p class="muted small">設定預計起床及睡覺時間，用來界定今日可以安排 To-do 的時間。不記錄實際睡眠。</p>' +
+          '<div class="sleep-plan-grid"><div><label for="plannedWakeTime">預計起床時間（開始計劃）</label>' +
+          '<input id="plannedWakeTime" aria-label="預計起床時間" type="time" value="' + esc(wake) + '"></div>' +
+          '<div><label for="plannedBedTime">預計睡覺時間（結束計劃）</label>' +
+          '<input id="plannedBedTime" aria-label="預計睡覺時間" type="time" value="' + esc(bed) + '"></div></div>' +
+          '<button type="button" class="secondary" style="margin-top:12px" data-action="save-window">儲存今日時間範圍</button>' +
+          '<p class="small muted">例如 10:00 起床、翌日 01:00 睡覺，今日計劃範圍為 15 小時。</p></div>';
+
+        html += '<div class="card"><h2>固定時段</h2>';
+        if (fixed.length) {
+          fixed.forEach(function (x) {
+            html += '<div class="fixed-row"><span>' + esc(x.title) + "</span><b>" + esc(x.start) + "–" + esc(x.end) + "</b></div>";
+          });
+        } else {
+          html += '<div class="empty">沒有預設固定時段。</div>';
+        }
+        return html + "</div></section>";
+      }
+
+      /* ============ 更表 ============ */
+      function rosterHtml() {
+        var parts = rosterMonth.split("-").map(Number), y = parts[0], m = parts[1];
+        var first = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+        var days = new Date(y, m, 0).getDate();
+        var today = todayStr();
+        var html = '<section><div class="card"><div class="row between"><h2>每月更表</h2>' +
+          '<span class="muted small">每月獨立輸入</span></div>' +
+          '<div class="inline"><button type="button" class="secondary" data-action="roster-month" data-n="-1">← 上月</button>' +
+          '<input type="month" aria-label="更表月份" data-change="roster-month-input" value="' + rosterMonth + '">' +
+          '<button type="button" class="secondary" data-action="roster-month" data-n="1">下月 →</button></div>' +
+          '<p class="muted small">點選日期，從班次選單選擇當日班別。空白代表尚未輸入，不會自動當作休息日。每個月份獨立保存。</p>' +
+          '<div class="roster-grid">' +
+          ["一", "二", "三", "四", "五", "六", "日"].map(function (n) {
+            return '<div class="roster-weekday">' + n + "</div>";
+          }).join("");
+        for (var i = 0; i < first; i++) html += '<div class="roster-day emptyday"></div>';
+        for (var n = 1; n <= days; n++) {
+          var date = y + "-" + String(m).padStart(2, "0") + "-" + String(n).padStart(2, "0");
+          var code = (state.months[rosterMonth] && state.months[rosterMonth][String(n)]) || "";
+          var color = shiftColor(code);
+          html += '<button type="button" class="roster-day' + (color ? " has-shift" : "") +
+            (date === today ? " today" : "") + '"' + shiftStyle(code) +
+            ' data-action="pick-roster-day" data-date="' + date + '" aria-label="' + fmtDate(date) +
+            " 班次 " + esc(code || "尚未設定") + '"><span class="daynum">' + n +
+            '</span><span class="shiftcode">' + esc(code || "＋") + "</span></button>";
+        }
+        html += '</div><div class="roster-legend">' +
+          ["M", "M-t4", "MC", "10–18m", "澳門門診", "T", "N", "F", "(F)", "AL"].map(function (c) {
+            return '<span class="legend-chip"' + shiftStyle(c) + ">" + (c === "AL" ? "AL 放大假" : esc(c)) + "</span>";
+          }).join("") + "</div>" +
+          '<div class="small muted" style="margin-top:6px">M：早更　T：中更　N：夜更　F／C：休息　(F)：待命　AL：放大假　其他：特殊班</div></div>' +
+          '<div class="card"><h3>班次時間設定</h3><div class="small muted">預設班次時間按原有設定套用。自訂班次可到「設定」→「班次管理」新增。</div></div></section>';
+        return html;
+      }
+
+      /* ============ 設定 ============ */
+      function settingsHtml() {
+        var custom = Object.entries(shiftTypes(state));
+        var html = '<section><div class="card"><h2>個人設定</h2>' +
+          '<p class="muted small">資料會儲存在這個瀏覽器入面。可在此管理班次及備份。</p>' +
+          "<h3>班次管理</h3>" +
+          '<p class="muted small">新增自訂班次後，會自動出現在每月更表選單。預設班次不會被刪除。</p>';
+        if (custom.length) {
+          custom.forEach(function (entry) {
+            var c = entry[0], v = entry[1];
+            html += '<div class="row between" style="padding:6px 0"><span><b>' + esc(c) + "</b> · " +
+              esc(v.name || "自訂班次") + '<div class="small muted">' + esc(v.workStart) + "–" + esc(v.workEnd) +
+              '</div></span><button type="button" class="ghost" data-action="remove-shift-type" data-code="' + esc(c) +
+              '" aria-label="移除班次 ' + esc(c) + '">移除</button></div>';
+          });
+        } else {
+          html += '<div class="empty">尚未新增自訂班次。</div>';
+        }
+        html += '<div class="inline"><input id="csCode" aria-label="班次代碼" placeholder="班次代碼，例如 E">' +
+          '<input id="csName" aria-label="班次名稱" placeholder="班次名稱，例如 特早更"></div>' +
+          '<div class="inline"><div><label for="csStart">上班時間</label>' +
+          '<input id="csStart" aria-label="上班時間" type="time" value="07:00"></div>' +
+          '<div><label for="csEnd">下班時間</label>' +
+          '<input id="csEnd" aria-label="下班時間" type="time" value="15:20"></div></div>' +
+          '<div class="inline"><div><label for="csBefore">上班交通（分鐘）</label>' +
+          '<input id="csBefore" aria-label="上班交通（分鐘）" type="number" min="0" value="45"></div>' +
+          '<div><label for="csAfter">下班交通（分鐘）</label>' +
+          '<input id="csAfter" aria-label="下班交通（分鐘）" type="number" min="0" value="60"></div></div>' +
+          '<button type="button" style="margin-top:12px" data-action="add-shift-type">＋ 新增班次</button><hr>' +
+          "<h3>資料備份（JSON）</h3>" +
+          '<p class="muted small">匯出的 JSON 備份檔包含全部任務、每月更表、班次設定同個人偏好。建議定期匯出，存去手機檔案、iCloud 或 Google Drive；之後重新匯入備份檔，就可以還原所有資料。舊網站同 Muse 版匯出的備份檔亦可直接在此匯入。</p>' +
+          '<div class="inline"><button type="button" class="secondary" data-action="export-json">匯出 JSON 備份</button>' +
+          '<button type="button" class="secondary" data-action="import-json">匯入 JSON 還原</button></div>' +
+          '<input id="import-file" type="file" accept="application/json" aria-label="選擇備份檔" style="display:none"><hr>' +
+          '<button type="button" class="danger" data-action="reset-data">清除所有資料</button>' +
+          "</div></section>";
+        return html;
+      }
+
+      /* ============ 彈窗 ============ */
+      function modalShell(title, body) {
+        return '<div class="modal-backdrop" data-action="modal-backdrop"><div class="modal-card" role="dialog" aria-modal="true" aria-label="' +
+          esc(title) + '"><h3>' + esc(title) + "</h3>" + body + "</div></div>";
+      }
+      function modalActions(cancelLabel, saveLabel, danger) {
+        return '<div class="modal-actions"><button type="button" class="secondary" data-action="modal-close">' +
+          esc(cancelLabel || "取消") + '</button><button type="button" class="' + (danger ? "danger" : "") +
+          '" data-action="modal-save">' + esc(saveLabel) + "</button></div>";
+      }
+      function renderModal() {
+        var root = document.getElementById("modal-root");
+        if (!modal) { root.innerHTML = ""; return; }
+        var html = "";
+        if (modal.kind === "confirm") {
+          html = modalShell(modal.title,
+            (modal.body ? '<p class="muted small">' + esc(modal.body) + "</p>" : "") +
+            modalActions("取消", modal.confirmLabel, modal.danger));
+        } else if (modal.kind === "roster") {
+          var choice = rosterShift(state, modal.date);
+          var codes = allShiftCodes(state);
+          html = modalShell("設定 " + modal.date + " 班次",
+            '<label for="rosterShiftChoice">選擇當日班別</label>' +
+            '<select id="rosterShiftChoice" style="margin:4px 0 6px">' +
+            '<option value="">尚未設定／清除班次</option>' +
+            (choice && codes.indexOf(choice) < 0
+              ? '<option value="' + esc(choice) + '" disabled selected>' + esc(choice) + "（現有班次）</option>" : "") +
+            codes.map(function (c) {
+              return '<option value="' + esc(c) + '"' + (c === choice ? " selected" : "") + ">" +
+                (c === "AL" ? "AL／放大假" : esc(c)) + "</option>";
+            }).join("") + "</select>" + modalActions("取消", "儲存班次"));
+        } else if (modal.kind === "addBlock" || modal.kind === "editBlock") {
+          var existing = modal.kind === "editBlock"
+            ? ((state.days[modal.date] && state.days[modal.date].blocks) || []).find(function (b) { return b.id === modal.blockId; })
+            : null;
+          var isEdit = !!existing;
+          html = modalShell(isEdit ? "修改時段" : "加入固定時段",
+            (!isEdit
+              ? '<label for="blockTitle">時段名稱</label><input id="blockTitle" placeholder="例如：午餐／休息">'
+              : "") +
+            '<div class="inline"><div><label for="blockStart">開始時間</label>' +
+            '<input id="blockStart" aria-label="開始時間" type="time" value="' + esc(existing ? existing.start : "12:00") + '"></div>' +
+            '<div><label for="blockEnd">結束時間</label>' +
+            '<input id="blockEnd" aria-label="結束時間" type="time" value="' +
+            esc(existing ? (existing.end === "24:00" ? "23:59" : existing.end) : "13:00") + '"></div></div>' +
+            modalActions("取消", isEdit ? "儲存" : "加入"));
+        } else {
+          var task = taskById(state, modal.id);
+          if (!task) { modal = null; root.innerHTML = ""; return; }
+          if (modal.kind === "editTask") {
+            var pr = priorityOf(task);
+            html = modalShell("編輯任務",
+              '<label for="editTaskName">任務名稱</label><input id="editTaskName" maxlength="80" value="' + esc(task.name) + '">' +
+              '<label for="editTaskDuration">預計時間（分鐘，可留空）</label>' +
+              '<input id="editTaskDuration" type="number" min="5" max="720" step="5" value="' +
+              (task.duration != null ? task.duration : "") + '">' +
+              '<label for="editTaskPriority">任務分類</label><select id="editTaskPriority">' +
+              '<option value="must"' + (pr === "must" ? " selected" : "") + ">必須做（粉紅色）</option>" +
+              '<option value="should"' + (pr === "should" ? " selected" : "") + ">應該做（黃色）</option>" +
+              '<option value="could"' + (pr === "could" ? " selected" : "") + ">可以做（綠色）</option></select>" +
+              '<label for="editTaskNote">備註（選填）</label>' +
+              '<input id="editTaskNote" maxlength="160" value="' + esc(task.note || "") + '">' +
+              modalActions("取消", "儲存"));
+          } else if (modal.kind === "taskDate") {
+            var today = todayStr();
+            var current = task.plannedDate || task.date || "";
+            var initial = current === today ? "1" : current === plusDate(today, 1) ? "2" : "0";
+            var options = [["0", "無日期（任務池）"], ["1", "今日（" + today + "）"], ["2", "明天（" + plusDate(today, 1) + "）"]];
+            html = modalShell("安排日期：" + task.name,
+              options.map(function (o) {
+                return '<label class="radio-row"><input type="radio" name="taskDateChoice" value="' + o[0] + '"' +
+                  (initial === o[0] ? " checked" : "") + ">" + esc(o[1]) + "</label>";
+              }).join("") + modalActions("取消", "儲存"));
+          } else if (modal.kind === "arrangeTime") {
+            var date = task.plannedDate || task.date || currentDate;
+            var existingBlock = null;
+            Object.values(state.days).forEach(function (d) {
+              (d.blocks || []).forEach(function (b) { if (b.taskId === task.id) existingBlock = b; });
+            });
+            html = modalShell("安排時間：" + task.name,
+              '<p class="muted small">日期：' + date + "（" + fmtDate(date) + "）" +
+              (task.duration ? " · 預計 " + task.duration + " 分鐘" : " · 未估算時間，以 30 分鐘計") + "</p>" +
+              '<label for="arrangeStart">開始時間</label>' +
+              '<input id="arrangeStart" aria-label="開始時間" type="time" value="' +
+              esc(existingBlock ? existingBlock.start : "10:00") + '">' +
+              modalActions("取消", "安排"));
+          }
+        }
+        root.innerHTML = html;
+      }
+      function openModal(m) { modal = m; renderModal(); }
+      function closeModal() { modal = null; renderModal(); }
+      function confirmModal(title, body, confirmLabel, onConfirm) {
+        openModal({ kind: "confirm", title: title, body: body, confirmLabel: confirmLabel, danger: true, onConfirm: onConfirm });
+      }
+      function val(id) { var el = document.getElementById(id); return el ? el.value : ""; }
+
+      function saveModal() {
+        if (!modal) return;
+        var m = modal;
+        if (m.kind === "confirm") { closeModal(); m.onConfirm(); return; }
+        if (m.kind === "roster") {
+          var choice = val("rosterShiftChoice");
+          var ym = m.date.slice(0, 7), dd = String(Number(m.date.slice(8, 10)));
+          if (!state.months[ym]) state.months[ym] = {};
+          if (choice) state.months[ym][dd] = choice; else delete state.months[ym][dd];
+          if (!Object.keys(state.months[ym]).length) delete state.months[ym];
+          var d = state.days[m.date];
+          if (d) { if (choice) d.shift = choice; else delete d.shift; }
+          closeModal();
+          commit(choice ? m.date + " 已設定 " + choice : "已清除 " + m.date + " 班次");
+          return;
+        }
+        if (m.kind === "addBlock" || m.kind === "editBlock") {
+          var title = val("blockTitle").trim(), start = val("blockStart"), end = val("blockEnd");
+          var date2 = m.kind === "editBlock" ? m.date : currentDate;
+          if (m.kind === "addBlock" && !title) return;
+          if (!TIME_RE.test(start) || !TIME_RE.test(end) || minutes(end) <= minutes(start)) {
+            toast("時間格式不正確"); return;
+          }
+          if (m.kind === "addBlock") {
+            if (overlap(state, date2, start, end, null)) { toast("此時段與現有安排重疊"); return; }
+            ensureDay(state, date2).blocks.push({ id: uid(), title: title, start: start, end: end, manual: true });
+            closeModal(); commit("已加入固定時段");
+          } else {
+            if (overlap(state, date2, start, end, m.blockId)) { toast("與其他時段重疊"); return; }
+            var b = ((state.days[date2] && state.days[date2].blocks) || []).find(function (x) { return x.id === m.blockId; });
+            if (!b) return;
+            b.start = start; b.end = end;
+            closeModal(); commit("已修改時間");
+          }
+          return;
+        }
+        var task = taskById(state, m.id);
+        if (!task) { closeModal(); return; }
+        if (m.kind === "editTask") {
+          var name = val("editTaskName").trim();
+          if (!name) { toast("任務名稱不可空白"); return; }
+          var dur = val("editTaskDuration");
+          task.name = name;
+          task.duration = dur ? Math.max(5, Number(dur)) : null;
+          task.note = val("editTaskNote");
+          task.priority = val("editTaskPriority");
+          closeModal(); commit("已儲存任務");
+          return;
+        }
+        if (m.kind === "taskDate") {
+          var sel = document.querySelector('input[name="taskDateChoice"]:checked');
+          var choice2 = sel ? sel.value : "0";
+          var today = todayStr();
+          var target = choice2 === "1" ? today : choice2 === "2" ? plusDate(today, 1) : "";
+          if (task.date) {
+            var old = state.days[task.date];
+            if (old) old.blocks = old.blocks.filter(function (x) { return x.taskId !== task.id; });
+            task.date = null;
+          }
+          task.plannedDate = target;
+          closeModal();
+          commit(target ? "已設定為" + (choice2 === "1" ? "今日" : "明天") + "待辦；尚未安排時間" : "已移回任務池");
+          return;
+        }
+        if (m.kind === "arrangeTime") {
+          var start2 = val("arrangeStart");
+          var date3 = task.plannedDate || task.date || currentDate;
+          if (!TIME_RE.test(start2)) { toast("時間格式不正確"); return; }
+          var endM = minutes(start2) + Math.max(5, Number(task.duration) || 30);
+          if (endM > 1440) { toast("任務不能超過午夜；請改用較早的開始時間"); return; }
+          var end2 = endHm(endM);
+          var oldBlocks = [];
+          Object.keys(state.days).forEach(function (dayKey) {
+            (state.days[dayKey].blocks || []).forEach(function (x) {
+              if (x.taskId === task.id) oldBlocks.push({ date: dayKey, block: x });
+            });
+          });
+          var clash = allBlocks(state, date3).some(function (x) {
+            if (oldBlocks.some(function (o) { return o.block.id === x.id; })) return false;
+            if (x.taskId && taskById(state, x.taskId) && taskById(state, x.taskId).done) return false;
+            return minutes(start2) < minutes(x.end) && minutes(end2) > minutes(x.start);
+          });
+          if (clash) { toast("此時段與現有工作、交通、睡眠或任務重疊"); return; }
+          oldBlocks.forEach(function (o) {
+            var dd2 = state.days[o.date];
+            if (dd2) dd2.blocks = dd2.blocks.filter(function (x) { return x.id !== o.block.id; });
+          });
+          ensureDay(state, date3).blocks.push({
+            id: oldBlocks.length ? oldBlocks[0].block.id : uid(),
+            taskId: task.id, title: task.name, start: start2, end: end2
+          });
+          task.date = date3; task.plannedDate = date3;
+          closeModal();
+          currentDate = clampDate(date3, todayStr());
+          page = "schedule";
+          commit("已安排至 " + date3 + " " + start2 + "–" + end2);
+        }
+      }
+
+      /* ============ 主畫面 ============ */
+      function render() {
+        currentDate = clampDate(currentDate, todayStr());
+        var body = page === "home" ? homeHtml()
+          : page === "schedule" ? scheduleHtml()
+          : page === "tasks" ? tasksHtml()
+          : page === "roster" ? rosterHtml()
+          : settingsHtml();
+        var nav = [["home", "⌂", "每日"], ["schedule", "◷", "時間軸"], ["tasks", "☷", "任務"], ["roster", "▦", "更表"], ["settings", "⚙", "設定"]]
+          .map(function (item) {
+            return '<button type="button" class="' + (page === item[0] ? "active" : "") + '" data-action="nav" data-page="' +
+              item[0] + '" aria-label="' + item[2] + '"' + (page === item[0] ? ' aria-current="page"' : "") + ">" +
+              item[1] + "<br>" + item[2] + "</button>";
+          }).join("");
+        document.getElementById("app").innerHTML =
+          '<header class="mt-header"><div class="eyebrow">PERSONAL DAILY PLANNER</div>' +
+          "<h1>My Time</h1><p>先安排時間，再安排生活。</p></header>" +
+          '<main class="mt-main">' + body + "</main>" +
+          '<nav class="mt-nav" aria-label="主要分頁">' + nav + "</nav>";
+      }
+
+      /* ============ 匯出／匯入／下載代碼 ============ */
+      function downloadBlob(blob, filename) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }
+      function exportJson() {
+        downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }),
+          "my-time-backup-" + localDate(new Date()) + ".json");
+        toast("備份檔已匯出");
+      }
+      /* ============ 事件 ============ */
+      document.addEventListener("click", function (e) {
+        var backdrop = e.target.classList && e.target.classList.contains("modal-backdrop") ? e.target : null;
+        if (backdrop) { closeModal(); return; }
+        var el = e.target.closest("[data-action]");
+        if (!el) return;
+        var action = el.getAttribute("data-action"), id = el.getAttribute("data-id");
+        if (action === "nav") go(el.getAttribute("data-page"));
+        else if (action === "move-day") {
+          var limits = dateLimits(todayStr());
+          var next = plusDate(currentDate, Number(el.getAttribute("data-n")));
+          if (next >= limits.min && next <= limits.max) { currentDate = next; render(); }
+        }
+        else if (action === "go-today") { currentDate = todayStr(); render(); }
+        else if (action === "go-tasks") go("tasks");
+        else if (action === "restore-task") toggleDone(id, false);
+        else if (action === "edit-task-row") {
+          if (e.target.closest("input,button")) return;
+          openModal({ kind: "editTask", id: id });
+        }
+        else if (action === "edit-task") openModal({ kind: "editTask", id: id });
+        else if (action === "task-date") openModal({ kind: "taskDate", id: id });
+        else if (action === "arrange-task") openModal({ kind: "arrangeTime", id: id });
+        else if (action === "delete-task") {
+          var t = taskById(state, id);
+          confirmModal("確定刪除此任務？", t ? "「" + t.name + "」會被永久刪除。" : "", "刪除", function () { deleteTask(id); });
+        }
+        else if (action === "toggle-pending") { pendingCollapsed = !pendingCollapsed; render(); }
+        else if (action === "toggle-expanded") { expandedDates[currentDate] = !expandedDates[currentDate]; render(); }
+        else if (action === "add-block") openModal({ kind: "addBlock" });
+        else if (action === "edit-block") openModal({ kind: "editBlock", date: currentDate, blockId: id });
+        else if (action === "remove-block") {
+          confirmModal("移除此時間安排？", "任務會回到未安排狀態。", "移除", function () {
+            var d = state.days[currentDate];
+            if (!d) return;
+            var b = d.blocks.find(function (x) { return x.id === id; });
+            if (b && b.taskId) { var tt = taskById(state, b.taskId); if (tt) tt.date = null; }
+            d.blocks = d.blocks.filter(function (x) { return x.id !== id; });
+            commit("任務已返回待安排清單");
+          });
+        }
+        else if (action === "unschedule") unscheduleTask(id, currentDate);
+        else if (action === "save-window") {
+          var wake = val("plannedWakeTime"), bed = val("plannedBedTime");
+          if (!wake || !bed) { toast("請填寫預計起床及睡覺時間"); return; }
+          var dd = ensureDay(state, currentDate);
+          dd.planWakeTime = wake; dd.planBedTime = bed;
+          dd.plannedSleepEnd = currentDate + "T" + wake;
+          dd.plannedSleepStart = currentDate + "T" + bed;
+          commit("已儲存今日計劃時間範圍");
+        }
+        else if (action === "roster-month") {
+          var p = rosterMonth.split("-").map(Number);
+          var nd = new Date(p[0], p[1] - 1 + Number(el.getAttribute("data-n")), 1);
+          rosterMonth = nd.getFullYear() + "-" + String(nd.getMonth() + 1).padStart(2, "0");
+          render();
+        }
+        else if (action === "pick-roster-day") openModal({ kind: "roster", date: el.getAttribute("data-date") });
+        else if (action === "add-shift-type") {
+          var code = val("csCode").trim(), name = val("csName").trim();
+          var start = val("csStart"), end = val("csEnd");
+          if (!code || !start || !end) { toast("請填寫班次代碼及工作時間"); return; }
+          if (code === "MT") { toast("MT 已移除，不再新增"); return; }
+          if (allShiftCodes(state).indexOf(code) >= 0) { toast("這個班次代碼已存在"); return; }
+          if (minutes(end) <= minutes(start)) {
+            toast("下班時間必須晚於上班時間；跨午夜班次暫請使用既有 T／N 班設定"); return;
+          }
+          if (!state.settings.shiftTypes) state.settings.shiftTypes = {};
+          state.settings.shiftTypes[code] = {
+            name: name || code, workStart: start, workEnd: end,
+            before: Number(val("csBefore")) || 0, after: Number(val("csAfter")) || 0
+          };
+          commit("已新增班次 " + code + "；現在可在每月更表選用");
+        }
+        else if (action === "remove-shift-type") {
+          var code2 = el.getAttribute("data-code");
+          var inUse = Object.values(state.months).some(function (m) { return Object.values(m).indexOf(code2) >= 0; });
+          if (inUse) { toast("已有更表使用此班次，請先修改相關日期"); return; }
+          confirmModal("確定移除自訂班次 " + code2 + "？", "", "移除", function () {
+            if (state.settings.shiftTypes) delete state.settings.shiftTypes[code2];
+            commit("已移除班次");
+          });
+        }
+        else if (action === "export-json") exportJson();
+        else if (action === "import-json") document.getElementById("import-file").click();
+        else if (action === "reset-data") {
+          confirmModal("清除所有資料？", "這會永久清除所有任務及設定，建議先匯出備份。", "清除", function () {
+            state = defaultState();
+            commit("資料已清除");
+          });
+        }
+        else if (action === "modal-close") closeModal();
+        else if (action === "modal-save") saveModal();
+      });
+
+      document.addEventListener("change", function (e) {
+        var el = e.target.closest("[data-change]");
+        if (el) {
+          var kind = el.getAttribute("data-change"), id = el.getAttribute("data-id");
+          if (kind === "toggle-done") toggleDone(id, el.checked);
+          else if (kind === "task-priority") {
+            var t = taskById(state, id);
+            if (t && PRIORITIES.indexOf(el.value) >= 0) { t.priority = el.value; commit(); }
+          }
+          else if (kind === "status-filter") { statusFilter = el.value; render(); }
+          else if (kind === "plan-date") { currentDate = clampDate(el.value || todayStr(), todayStr()); render(); }
+          else if (kind === "roster-month-input") { if (el.value) { rosterMonth = el.value; render(); } }
+          return;
+        }
+        if (e.target.id === "import-file") {
+          var file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          file.text().then(function (text) {
+            var imported = null;
+            try { imported = normalizeState(JSON.parse(text)); } catch (err) { imported = null; }
+            if (!imported) { toast("備份檔格式不正確"); return; }
+            confirmModal("匯入會覆蓋目前資料，確定繼續？", "目前的任務、更表同設定會被備份檔取代。", "匯入", function () {
+              state = imported;
+              commit("資料已還原");
+            });
+          }).catch(function () { toast("備份檔格式不正確"); });
+        }
+      });
+
+      document.addEventListener("submit", function (e) {
+        if (e.target.id !== "add-task-form") return;
+        e.preventDefault();
+        var name = val("taskName").trim();
+        if (!name) { toast("請填寫任務名稱"); return; }
+        var plan = val("taskPlanDate");
+        var plannedDate = plan === "today" ? todayStr() : plan === "tomorrow" ? plusDate(todayStr(), 1) : "";
+        var dur = val("taskDuration");
+        state.tasks.push({
+          id: uid(), name: name,
+          duration: dur ? Math.max(5, Number(dur)) : null,
+          plannedDate: plannedDate, note: val("taskNote").trim(),
+          priority: val("taskPriority"), date: null, done: false, created: Date.now()
+        });
+        commit(plannedDate ? "已加入 " + plannedDate + " 的待辦" : "已加入任務池（未指定日期）");
+      });
+
+      /* ============ 拖曳排程 ============ */
+      function dropTimeFromPointer(slot, clientY) {
+        var hour = Number(slot.getAttribute("data-hour"));
+        if (!isFinite(hour)) return slot.getAttribute("data-time");
+        var r = slot.getBoundingClientRect();
+        var fraction = Math.max(0, Math.min(0.999, (clientY - r.top) / Math.max(1, r.height)));
+        var slotStart = Number(slot.getAttribute("data-slot-start") || hour * 60);
+        var available = 60 - (slotStart % 60);
+        var offset = Math.floor((fraction * available) / 15) * 15;
+        var mins = slotStart + offset;
+        if (currentDate === todayStr()) {
+          var n = new Date();
+          var floor = Math.ceil((n.getHours() * 60 + n.getMinutes()) / 15) * 15;
+          mins = Math.max(mins, floor);
+        }
+        return hm(Math.min(1439, mins));
+      }
+      document.addEventListener("pointerdown", function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        var handle = e.target.closest("[data-drag-new]");
+        var eventEl = e.target.closest("[data-drag-block]");
+        if (eventEl && e.target.closest("button")) return;
+        if (!handle && !eventEl) return;
+        e.preventDefault();
+        if (handle) {
+          var t = taskById(state, handle.getAttribute("data-drag-new"));
+          if (!t) return;
+          drag = { kind: "new", taskId: t.id, label: t.name, duration: t.duration || 30,
+                   pointerId: e.pointerId, startX: e.clientX, startY: e.clientY };
+          var pendingEl = handle.closest("[data-pending-task]");
+          if (pendingEl) pendingEl.classList.add("is-dragging");
+        } else {
+          var blockId = eventEl.getAttribute("data-drag-block");
+          var b = ((state.days[currentDate] && state.days[currentDate].blocks) || [])
+            .find(function (x) { return x.id === blockId; });
+          if (!b || !b.taskId) return;
+          var tt = taskById(state, b.taskId);
+          drag = { kind: "move", taskId: b.taskId, blockId: blockId,
+                   label: (tt && tt.name) || b.title || "任務", duration: blockDuration(b),
+                   pointerId: e.pointerId, startX: e.clientX, startY: e.clientY };
+          eventEl.classList.add("is-dragging");
+        }
+        var ghost = document.createElement("div");
+        ghost.className = "drag-ghost";
+        ghost.id = "drag-ghost";
+        ghost.textContent = drag.label + " · " + drag.duration + " 分鐘";
+        ghost.style.left = e.clientX + "px";
+        ghost.style.top = e.clientY + "px";
+        document.body.appendChild(ghost);
+      });
+      document.addEventListener("pointermove", function (e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        e.preventDefault();
+        if (e.clientY > window.innerHeight - 76) window.scrollBy(0, 18);
+        else if (e.clientY < 64) window.scrollBy(0, -18);
+        var ghost = document.getElementById("drag-ghost");
+        if (ghost) { ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px"; }
+        var slot = document.elementFromPoint(e.clientX, e.clientY);
+        slot = slot && slot.closest ? slot.closest("[data-drop-hour]") : null;
+        document.querySelectorAll(".drop-slot.drop-hover").forEach(function (s) {
+          if (s !== slot) s.classList.remove("drop-hover");
+        });
+        if (slot) slot.classList.add("drop-hover");
+      }, { passive: false });
+      function endDrag(e, cancelled) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        var d = drag;
+        drag = null;
+        var ghost = document.getElementById("drag-ghost");
+        if (ghost) ghost.remove();
+        document.querySelectorAll(".is-dragging").forEach(function (s) { s.classList.remove("is-dragging"); });
+        document.querySelectorAll(".drop-slot.drop-hover").forEach(function (s) { s.classList.remove("drop-hover"); });
+        if (cancelled) return;
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var slot = el && el.closest ? el.closest("[data-drop-hour]") : null;
+        var overPending = !!(el && el.closest && el.closest("#pendingCard"));
+        var moved = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
+        var startTime = slot ? dropTimeFromPointer(slot, e.clientY) : null;
+        if (moved < 6) {
+          if (d.kind === "new") openModal({ kind: "arrangeTime", id: d.taskId });
+          return;
+        }
+        if (overPending && d.kind === "move" && d.blockId) { unscheduleTask(d.blockId, currentDate); return; }
+        if (!slot || !startTime) {
+          toast("請把任務放到右邊時間軸，或把已安排任務拖回左邊取消安排");
+          return;
+        }
+        if (d.kind === "move" && d.blockId) moveScheduledTask(d.blockId, startTime);
+        else scheduleTaskAt(d.taskId, startTime);
+      }
+      document.addEventListener("pointerup", function (e) { endDrag(e, false); });
+      document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+      document.addEventListener("contextmenu", function (e) {
+        if (e.target.closest("[data-drag-new],[data-drag-block]")) e.preventDefault();
+      });
+
+      /* 每半分鐘更新「而家」相關顯示（輸入緊嘢或者開住彈窗就唔打擾） */
+      setInterval(function () {
+        if (modal || drag) return;
+        var active = document.activeElement;
+        if (active && /INPUT|SELECT|TEXTAREA/.test(active.tagName)) return;
+        if (page === "home" || page === "schedule") render();
+      }, 30000);
+
+      render();
+    </script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body>
+</html>

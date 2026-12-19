@@ -1,7 +1,7 @@
 {
-  "name": "My Time 2.0 - 每日時間規劃",
-  "short_name": "My Time 2.0",
-  "description": "簡約每日時間手帳",
+  "name": "My Time - 每日時間規劃",
+  "short_name": "My Time",
+  "description": "每日任務同更表規劃",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
