@@ -155,6 +155,22 @@
       .completed-task { opacity: 0.72; cursor: default; }
       .completed-task strong { text-decoration: line-through; }
 
+      /* Overdue unfinished tasks (shown above 今日 To-do only when any exist) */
+      .overdue-card { background: #fdf3ee; border-color: #eed9cf; }
+      .overdue-card h2 { color: #9a5147; margin-bottom: 2px; }
+      .overdue-item {
+        border: 1px solid #eed9cf; border-radius: 12px; background: #fffefa;
+        padding: 10px; margin: 8px 0;
+      }
+      .overdue-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .overdue-main strong { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+      .overdue-meta { font-size: 11px; color: #a06a5e; white-space: nowrap; }
+      .overdue-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+      .overdue-actions button { font-size: 12px; padding: 8px 4px; min-height: 38px; white-space: nowrap; }
+      @media (max-width: 520px) {
+        .overdue-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
       /* Tasks page */
       .task { border: 1px solid var(--line); border-radius: 13px; padding: 12px; margin: 8px 0; background: #fffefa; }
       .task.done { opacity: 0.55; }
@@ -683,6 +699,63 @@
         commit("已取消時間安排，任務已返回左邊 To-do List");
       }
 
+      /* 逾期未完成：安排日期已過（早過今日）但未完成嘅任務。
+         唔自動順延、唔自動改日期，由用戶逐項決定去向。 */
+      function taskScheduledDate(t) { return t.date || t.plannedDate || ""; }
+      function overdueTasks(today) {
+        return state.tasks
+          .filter(function (t) {
+            var d = taskScheduledDate(t);
+            return !t.done && d && d < today;
+          })
+          .sort(function (a, b) {
+            return taskScheduledDate(a).localeCompare(taskScheduledDate(b)) ||
+              priorityRank(a) - priorityRank(b) || (a.created || 0) - (b.created || 0);
+          });
+      }
+      function removeTaskBlocks(id) {
+        Object.values(state.days).forEach(function (d) {
+          d.blocks = (d.blocks || []).filter(function (b) { return b.taskId !== id; });
+        });
+      }
+      function overdueToToday(id) {
+        var t = taskById(state, id);
+        if (!t) return;
+        removeTaskBlocks(id);
+        t.date = null;
+        t.plannedDate = todayStr();
+        commit("「" + t.name + "」已移到今日 To-do，可再安排時間");
+      }
+      function overdueToPool(id) {
+        var t = taskById(state, id);
+        if (!t) return;
+        removeTaskBlocks(id);
+        t.date = null;
+        t.plannedDate = "";
+        commit("「" + t.name + "」已變回無日期，放返任務池");
+      }
+      function overdueHtml(today) {
+        var list = overdueTasks(today);
+        if (!list.length) return "";
+        var html = '<div class="card overdue-card"><div class="row between"><div>' +
+          "<h2>逾期未完成</h2>" +
+          '<span class="muted small">' + list.length + " 項已過原定日期，逐項決定點處理</span></div></div>";
+        list.forEach(function (t) {
+          var d = taskScheduledDate(t);
+          html += '<div class="overdue-item"><div class="overdue-main"><strong>' + esc(t.name) + "</strong>" +
+            '<span class="overdue-meta">原定 ' + esc(fmtDate(d)) +
+            (Number(t.duration) > 0 ? " · " + t.duration + " 分鐘" : "") +
+            " · " + PRIORITY_LABELS[priorityOf(t)] + "</span></div>" +
+            '<div class="overdue-actions">' +
+            '<button type="button" data-action="overdue-today" data-id="' + esc(t.id) + '">移到今日</button>' +
+            '<button type="button" class="secondary" data-action="overdue-pool" data-id="' + esc(t.id) + '">變回無日期</button>' +
+            '<button type="button" class="secondary" data-action="overdue-done" data-id="' + esc(t.id) + '">完成</button>' +
+            '<button type="button" class="danger" data-action="delete-task" data-id="' + esc(t.id) + '">刪除</button>' +
+            "</div></div>";
+        });
+        return html + "</div>";
+      }
+
       /* ============ 每日 ============ */
       function completedRowsHtml(completed) {
         return completed.map(function (t) {
@@ -732,6 +805,8 @@
         }
         html += '<div class="progress"><div style="width:' + (allToday.length ? (doneCount / allToday.length) * 100 : 0) + '%"></div></div>' +
           '<div class="muted small" style="margin-top:7px">完成 ' + doneCount + " / " + allToday.length + " 項任務</div></div>";
+
+        if (date === limits.today) html += overdueHtml(today);
 
         html += '<div class="card daily-tasks-card"><div class="row between"><div><h2>' +
           (isPast ? "昨日完成任務" : isTomorrow ? "明日 To-do" : "今日 To-do") + '</h2>' +
@@ -1295,6 +1370,9 @@
         }
         else if (action === "go-today") { currentDate = todayStr(); render(); }
         else if (action === "go-tasks") go("tasks");
+        else if (action === "overdue-today") overdueToToday(id);
+        else if (action === "overdue-pool") overdueToPool(id);
+        else if (action === "overdue-done") toggleDone(id, true);
         else if (action === "restore-task") toggleDone(id, false);
         else if (action === "edit-task-row") {
           if (e.target.closest("input,button")) return;
